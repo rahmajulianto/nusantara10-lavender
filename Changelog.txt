@@ -1,0 +1,62 @@
+NusantaraProject 5.8 LTS MOD "Tangkuban Perahu" | Redmi Note 7 (lavender)
+Maintainer: @admsoloraya
+Android 10 (API 29) | Kernel Linux 4.4.247-perf (BakaSU + ROM Stealth) | SELinux Enforcing
+
+========================================================================
+v38 (2026-12-27) - Anti-Fraud Mount/Display/Location Hardening
+========================================================================
+ZIP: Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip (882 MB)
+SHA-256: 1c675d20ba6b6d96303875f511f6f132dc67db04b9736db88491324e2ad23811
+Kernel: Linux 4.4.247-perf #42 SMP PREEMPT Sun Dec 27 11:58:42 UTC 2026
+
+Added / Changed:
+- Kernel mount filter (fs/proc_namespace.c): rom_stealth_hide_mount() in
+  show_vfsmnt() and show_mountinfo() returns SEQ_SKIP for uid >= 10000
+  on mounts matching usb-ffs, /adb, adb, magisk, and kernelsu.
+- Virtual display filter (DisplayManager.java): hides non-default
+  TYPE_VIRTUAL, TYPE_OVERLAY, and TYPE_WIFI displays (scrcpy/screen share)
+  from getDisplays() when StealthProfileHook.isEnrolled() is true.
+- Realistic per-provider location telemetry (StealthLocation +
+  LocationManagerService): distinct gps (3.2-5.8m + vAcc/sAcc/bAcc +
+  elapsedRealtimeUncertaintyNanos + POWER_HIGH), fused (micro-jittered,
+  15-45ms delta), and network (14-26m spatial/time offset without
+  altitude/speed/bearing); clears isFromMockProvider(false) server-side.
+- sys_cfg_ctl: auto-enables rom_stealth_hide_mock_global=1 when unset
+  and auto-aligns INSTALLER_PKG between com.android.vending and
+  com.huawei.appmarket when switching brands.
+- DevicePickerActivity: parses Android version from stealth_devices.db
+  fingerprint and displays "Android <ver> (Match)" vs "(Mismatch)" plus
+  an A10 badge.
+
+Verified Live (ea62716 / lavender):
+- /proc/self/mounts & mountinfo as UID 10206: 0 matches (UID 0: 2 hits)
+- dumpsys location: separate gps/fused/network telemetry, no mock flag
+- rom_stealth_hide_mock_global=1, SELinux=Enforcing, 0 sys_cfg_sync AVC
+- TEESimulator injected cleanly into keystore
+
+========================================================================
+v36 - v37 (2026-12-27) - Rootless SELinux & Multi-Profile Stability
+========================================================================
+Fixed:
+- SELinux policy (sys_cfg_sync.te): added system_data_file,
+  stealth_data_file, file_contexts_file, apk_data_file,
+  system_app_data_file, and rootfs rules -> 0 AVC denials in Enforcing.
+- sys_cfg_ctl / sys_cfg_sync: moved TMPDIR to
+  /data/misc/stealth_profiles/.tmp, replaced heredocs with printf,
+  fixed chcon -hR on lib symlinks, fixed 32-bit mksh overflow on
+  INSTALL_TIME/UPDATE_TIME (${INS_SEC}000), and sped up profile switch ~4x.
+- StealthProfiles UI: raised ProfileBridge timeout from 8s to 30s and
+  added UID fallback in AppProfileDetailActivity (fixes UID 0 display).
+
+========================================================================
+v35 (2026-12-26) - Christmas Edition UI & SDM660 Smoothness
+========================================================================
+Added / Changed:
+- Multi-color Christmas Wi-Fi status bar indicator and 55 Christmas XML
+  vector icons across QS, Lockscreen, Volume Panel, Launcher3, Settings,
+  and NusantaraWings.
+- Smoothness tuning: early_gl_app_phase_offset_ns=1500000,
+  NUM_FRAMEBUFFER_SURFACE_BUFFERS=3, SDM660 interactive/cpu_boost/
+  schedtune tuning, zero-allocation drawables.
+- Integrated full ROM Stealth stack (Wave 1 deep isolation, rootless
+  SELinux, Bionic + kernel prop_area trie shadow, storage isolation).

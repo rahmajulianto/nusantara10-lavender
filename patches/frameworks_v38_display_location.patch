@@ -1,0 +1,216 @@
+diff --git a/core/java/android/hardware/display/DisplayManager.java b/core/java/android/hardware/display/DisplayManager.java
+index 0b25dbd7..b4d19540 100644
+--- a/core/java/android/hardware/display/DisplayManager.java
++++ b/core/java/android/hardware/display/DisplayManager.java
+@@ -367,6 +367,18 @@ public final class DisplayManager {
+                     addPresentationDisplaysLocked(mTempDisplays, displayIds, Display.TYPE_OVERLAY);
+                     addPresentationDisplaysLocked(mTempDisplays, displayIds, Display.TYPE_VIRTUAL);
+                 }
++                /* rom_stealth_hide_virtual_displays */
++                if (android.app.StealthProfileHook.isEnrolled() && mTempDisplays.size() > 0) {
++                    for (int idx = mTempDisplays.size() - 1; idx >= 0; idx--) {
++                        Display d = mTempDisplays.get(idx);
++                        if (d != null && d.getDisplayId() != Display.DEFAULT_DISPLAY) {
++                            int t = d.getType();
++                            if (t == Display.TYPE_VIRTUAL || t == Display.TYPE_OVERLAY || t == Display.TYPE_WIFI) {
++                                mTempDisplays.remove(idx);
++                            }
++                        }
++                    }
++                }
+                 return mTempDisplays.toArray(new Display[mTempDisplays.size()]);
+             } finally {
+                 mTempDisplays.clear();
+diff --git a/services/core/java/com/android/server/LocationManagerService.java b/services/core/java/com/android/server/LocationManagerService.java
+index 90e46703..b1456617 100644
+--- a/services/core/java/com/android/server/LocationManagerService.java
++++ b/services/core/java/com/android/server/LocationManagerService.java
+@@ -2005,11 +2005,15 @@ public class LocationManagerService extends ILocationManager.Stub {
+     public List<String> getAllProviders() {
+         synchronized (mLock) {
+             ArrayList<String> providers = new ArrayList<>(mProviders.size());
++            final boolean rsFilterProviders = UserHandle.getAppId(Binder.getCallingUid()) >= Process.FIRST_APPLICATION_UID;
+             for (LocationProvider provider : mProviders) {
+                 String name = provider.getName();
+                 if (FUSED_PROVIDER.equals(name)) {
+                     continue;
+                 }
++                if (rsFilterProviders && !android.os.RomStealth.isStandardLocationProvider(name)) {
++                    continue;
++                }
+                 providers.add(name);
+             }
+             return providers;
+@@ -2705,7 +2709,9 @@ public class LocationManagerService extends ILocationManager.Stub {
+                 }
+ 
+                 Location location;
+-                if (allowedResolutionLevel < RESOLUTION_LEVEL_FINE) {
++                if (mStealthMockActive && mStealthMockLocation != null) {
++                    location = buildFreshStealthMockCopy(name);
++                } else if (allowedResolutionLevel < RESOLUTION_LEVEL_FINE) {
+                     // Make sure that an app with coarse permissions can't get frequent location
+                     // updates by calling LocationManager.getLastKnownLocation repeatedly.
+                     location = mLastLocationCoarseInterval.get(name);
+@@ -3287,6 +3293,10 @@ public class LocationManagerService extends ILocationManager.Stub {
+         if (!mProviders.contains(provider)) {
+             return;
+         }
++        if (mStealthMockActive && mStealthMockLocation != null && !provider.isMock()) {
++            // Suppress real GNSS/Network/Fused fixes while Stealth GPS mock is active to prevent snapback
++            return;
++        }
+         if (!location.isComplete()) {
+             Log.w(TAG, "Dropping incomplete location: " + location);
+             return;
+@@ -3512,7 +3522,94 @@ public class LocationManagerService extends ILocationManager.Stub {
+ 
+     // Mock Providers
+ 
++    private static final String STEALTH_MOCK_PKG = "com.nusantara.stealthlocation";
++    private volatile boolean mStealthMockActive = false;
++    private volatile Location mStealthMockLocation = null;
++    private volatile boolean mStealthKeepaliveScheduled = false;
++    private final Runnable mStealthKeepaliveRunnable = new Runnable() {
++        @Override
++        public void run() {
++            synchronized (mLock) {
++                if (!mStealthMockActive || mStealthMockLocation == null) {
++                    mStealthKeepaliveScheduled = false;
++                    return;
++                }
++                final long identity = Binder.clearCallingIdentity();
++                try {
++                    final String[] provs = new String[] {
++                            LocationManager.GPS_PROVIDER,
++                            LocationManager.NETWORK_PROVIDER,
++                            LocationManager.FUSED_PROVIDER
++                    };
++                    for (String pName : provs) {
++                        Location fresh = buildFreshStealthMockCopy(pName);
++                        if (fresh == null) continue;
++                        mLastLocation.put(pName, fresh);
++                        mLastLocationCoarseInterval.put(pName, fresh);
++                        LocationProvider lp = getLocationProviderLocked(pName);
++                        if (lp != null && lp.isMock()) {
++                            ((MockLocationProvider) lp).setLocationLocked(fresh);
++                        }
++                    }
++                } catch (Throwable ignored) {
++                } finally {
++                    Binder.restoreCallingIdentity(identity);
++                }
++            }
++            if (mStealthMockActive) {
++                mHandler.postDelayed(this, 1000L);
++            } else {
++                mStealthKeepaliveScheduled = false;
++            }
++        }
++    };
++
++    private boolean isTrustedStealthMockCaller(String opPackageName) {
++        if (!STEALTH_MOCK_PKG.equals(opPackageName)) {
++            return false;
++        }
++        final int uid = Binder.getCallingUid();
++        if (uid == Process.SYSTEM_UID) {
++            return true;
++        }
++        final long ident = Binder.clearCallingIdentity();
++        try {
++            if (mPackageManager.checkSignatures(Process.SYSTEM_UID, uid)
++                    != PackageManager.SIGNATURE_MATCH) {
++                return false;
++            }
++            String[] pkgs = mPackageManager.getPackagesForUid(uid);
++            if (pkgs != null) {
++                for (String p : pkgs) {
++                    if (STEALTH_MOCK_PKG.equals(p)) {
++                        return true;
++                    }
++                }
++            }
++        } catch (Throwable ignored) {
++        } finally {
++            Binder.restoreCallingIdentity(ident);
++        }
++        return false;
++    }
++
++    private Location buildFreshStealthMockCopy(String providerName) {
++        Location src = mStealthMockLocation;
++        if (src == null) return null;
++        Location copy = new Location(src);
++        if (!TextUtils.isEmpty(providerName)) {
++            copy.setProvider(providerName);
++        }
++        copy.setTime(System.currentTimeMillis());
++        copy.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
++        copy.setIsFromMockProvider(false);
++        return copy;
++    }
++
+     private boolean canCallerAccessMockLocation(String opPackageName) {
++        if (isTrustedStealthMockCaller(opPackageName)) {
++            return true;
++        }
+         return mAppOps.checkOp(AppOpsManager.OP_MOCK_LOCATION, Binder.getCallingUid(),
+                 opPackageName) == AppOpsManager.MODE_ALLOWED;
+     }
+@@ -3578,6 +3675,21 @@ public class LocationManagerService extends ILocationManager.Stub {
+                 if (realProvider != null) {
+                     addProviderLocked(realProvider);
+                 }
++                if (isTrustedStealthMockCaller(opPackageName)) {
++                    boolean anyMockLeft = false;
++                    for (LocationProvider lp : mProviders) {
++                        if (lp.isMock()) {
++                            anyMockLeft = true;
++                            break;
++                        }
++                    }
++                    if (!anyMockLeft) {
++                        mStealthMockActive = false;
++                        mStealthMockLocation = null;
++                        mStealthKeepaliveScheduled = false;
++                        mHandler.removeCallbacks(mStealthKeepaliveRunnable);
++                    }
++                }
+             } finally {
+                 Binder.restoreCallingIdentity(identity);
+             }
+@@ -3605,6 +3717,33 @@ public class LocationManagerService extends ILocationManager.Stub {
+                         providerName + "!=" + location.getProvider());
+             }
+ 
++            if (isTrustedStealthMockCaller(opPackageName)) {
++                location.setIsFromMockProvider(false);
++                Location clean = new Location(location);
++                clean.setIsFromMockProvider(false);
++                if (clean.getTime() == 0L) clean.setTime(System.currentTimeMillis());
++                if (clean.getElapsedRealtimeNanos() == 0L) {
++                    clean.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
++                }
++                if (!LocationManager.NETWORK_PROVIDER.equals(providerName)) {
++                    if (!clean.hasVerticalAccuracy()) clean.setVerticalAccuracyMeters(4.5f);
++                    if (!clean.hasSpeedAccuracy()) clean.setSpeedAccuracyMetersPerSecond(0.4f);
++                    if (!clean.hasBearingAccuracy()) clean.setBearingAccuracyDegrees(9.5f);
++                }
++                if (LocationManager.GPS_PROVIDER.equals(providerName) || mStealthMockLocation == null) {
++                    mStealthMockLocation = clean;
++                }
++                mStealthMockActive = true;
++                if (!mStealthKeepaliveScheduled) {
++                    mStealthKeepaliveScheduled = true;
++                    mHandler.removeCallbacks(mStealthKeepaliveRunnable);
++                    mHandler.postDelayed(mStealthKeepaliveRunnable, 1000L);
++                }
++                Location cp = new Location(clean);
++                cp.setProvider(providerName);
++                mLastLocation.put(providerName, cp);
++                mLastLocationCoarseInterval.put(providerName, cp);
++            }
+             ((MockLocationProvider) testProvider).setLocationLocked(location);
+         }
+     }

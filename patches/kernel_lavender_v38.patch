@@ -1,0 +1,69 @@
+diff --git a/arch/arm64/configs/lavender_defconfig b/arch/arm64/configs/lavender_defconfig
+index a86589dd..3cbeb0a6 100644
+--- a/arch/arm64/configs/lavender_defconfig
++++ b/arch/arm64/configs/lavender_defconfig
+@@ -1,4 +1,5 @@
+-CONFIG_LOCALVERSION="-lineageos"
++CONFIG_LOCALVERSION="-perf"
++# CONFIG_LOCALVERSION_AUTO is not set
+ # CONFIG_USELIB is not set
+ CONFIG_AUDIT=y
+ # CONFIG_AUDITSYSCALL is not set
+@@ -752,3 +753,10 @@ CONFIG_CRYPTO_AES_ARM64_CE_BLK=y
+ CONFIG_CRYPTO_AES_ARM64_NEON_BLK=y
+ CONFIG_CRYPTO_CRC32_ARM64=y
+ CONFIG_QMI_ENCDEC=y
++
++CONFIG_KSU=y
++CONFIG_KSU_MANUAL_HOOK=y
++CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK=y
++CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK=y
++CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK=y
++CONFIG_KALLSYMS_ALL=y
+diff --git a/fs/proc_namespace.c b/fs/proc_namespace.c
+index 961e597a..bb4b19ce 100644
+--- a/fs/proc_namespace.c
++++ b/fs/proc_namespace.c
+@@ -14,6 +14,22 @@
+ 
+ #include "pnode.h"
+ #include "internal.h"
++#include <linux/cred.h>
++
++static inline bool rom_stealth_hide_mount(const char *dev, const char *mp)
++{
++	if (from_kuid(&init_user_ns, current_uid()) < 10000U)
++		return false;
++	if (dev && (strstr(dev, "usb-ffs") || strstr(dev, "/adb") ||
++		    strstr(dev, "magisk") || strstr(dev, "kernelsu") ||
++		    !strcmp(dev, "adb")))
++		return true;
++	if (mp && (strstr(mp, "usb-ffs") || strstr(mp, "/adb") ||
++		   strstr(mp, "magisk") || strstr(mp, "kernelsu")))
++		return true;
++	return false;
++}
++
+ 
+ static unsigned mounts_poll(struct file *file, poll_table *wait)
+ {
+@@ -99,6 +115,9 @@ static int show_vfsmnt(struct seq_file *m, struct vfsmount *mnt)
+ 	struct path mnt_path = { .dentry = mnt->mnt_root, .mnt = mnt };
+ 	struct super_block *sb = mnt_path.dentry->d_sb;
+ 
++	if (rom_stealth_hide_mount(r->mnt_devname, mnt->mnt_root ? mnt->mnt_root->d_name.name : NULL))
++		return SEQ_SKIP;
++
+ 	if (sb->s_op->show_devname) {
+ 		err = sb->s_op->show_devname(m, mnt_path.dentry);
+ 		if (err)
+@@ -135,6 +154,9 @@ static int show_mountinfo(struct seq_file *m, struct vfsmount *mnt)
+ 	struct path mnt_path = { .dentry = mnt->mnt_root, .mnt = mnt };
+ 	int err = 0;
+ 
++	if (rom_stealth_hide_mount(r->mnt_devname, mnt->mnt_root ? mnt->mnt_root->d_name.name : NULL))
++		return SEQ_SKIP;
++
+ 	seq_printf(m, "%i %i %u:%u ", r->mnt_id, r->mnt_parent->mnt_id,
+ 		   MAJOR(sb->s_dev), MINOR(sb->s_dev));
+ 	if (sb->s_op->show_path)

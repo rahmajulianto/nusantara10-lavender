@@ -1,0 +1,105 @@
+# NusantaraProject 5.8 LTS MOD "Tangkuban Perahu" for Redmi Note 7 (`lavender`)
+
+Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release-keys`, Christmas Edition + ROM Stealth) maintained by **@admsoloraya**.
+
+## Verified Release (`v38` / 27 Dec 2026)
+
+- **ROM ZIP**: `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip` (`882 MB`)
+- **SHA-256**: `1c675d20ba6b6d96303875f511f6f132dc67db04b9736db88491324e2ad23811`
+- **Kernel**: `Linux 4.4.247-perf #42` (BakaSU + ROM Stealth)
+- **Build Type**: Vanilla Build (no GApps bundled, `addon.d` stripped for stealth)
+- **SELinux**: `Enforcing` (`0` AVC denials on `sys_cfg_sync`)
+- **ROM Stealth Source**: [`rahmajulianto/rom-stealth`](https://github.com/rahmajulianto/rom-stealth) (`c79b296`)
+
+### Live Hardware Verification (`Redmi Note 7` / `lavender`)
+
+- Cold boot `SELinux=Enforcing`, `BOOT_COMPLETED=1`, `0` AVC denials for `sys_cfg_sync` rootless daemon
+- Kernel mount filter (`fs/proc_namespace.c`): `UID 0` sees standard mounts (`2` hits), while user app `UID 10206` sees **`0` matches** for `usb-ffs`, `/adb`, `magisk`, and `kernelsu` in `/proc/self/mounts` and `/proc/self/mountinfo`
+- Virtual display filter (`DisplayManager.java`): hides non-default `TYPE_VIRTUAL`, `TYPE_OVERLAY`, and `TYPE_WIFI` displays (`scrcpy` / screen share) from enrolled apps
+- Realistic location telemetry (`StealthLocation` + `LocationManagerService`): distinct `gps`, `fused`, and `network` providers with vertical/speed/bearing accuracies (`vAcc`, `sAcc`, `bAcc`) and zero `mock` flag; `rom_stealth_hide_mock_global=1` auto-enabled
+- Multi-profile isolation verified live across separate app containers (`data`, `user_de`, `Android/data`, `keystore`, per-profile `SSAID`/`GAID`/`GSF_ID`/`APP_SET_ID`/`MEDIA_DRM_ID`/`BOOT_ID`/`SOC_SERIAL`/`UPTIME_OFF`)
+- `libTEESimulator.so` (`AlwaysStrong` / `TrickyStore`) remains cleanly injected into `keystore` without interference
+- Smoothness verified on SDM660 (`early_gl_app_phase_offset_ns=1500000`, triple framebuffer `NUM_FRAMEBUFFER_SURFACE_BUFFERS=3`, `interactive` + `cpu_boost` + `schedtune` tuning, zero-allocation drawables)
+
+---
+
+## Screenshots (Live on Redmi Note 7 `lavender`)
+
+### Lockscreen, Home, App Drawer & Volume Panel
+
+| Lockscreen | Homescreen (Christmas Wi-Fi & Status Bar) | App Drawer |
+| :---: | :---: | :---: |
+| ![Lockscreen](screenshots/01_lockscreen.png) | ![Homescreen](screenshots/02_homescreen.png) | ![App Drawer](screenshots/06_app_drawer.png) |
+
+| Quick Settings (Light) | Quick Settings (Dark) | Volume Panel |
+| :---: | :---: | :---: |
+| ![QS Light](screenshots/03_qs_light.png) | ![QS Dark](screenshots/04_qs_dark.png) | ![Volume Panel](screenshots/05_volume_panel.png) |
+
+### Settings, Nusantara Wings & ROM Stealth
+
+| Settings (Light) | Settings (Dark) | About Phone (Light) |
+| :---: | :---: | :---: |
+| ![Settings Light](screenshots/07_settings_light.png) | ![Settings Dark](screenshots/08_settings_dark.png) | ![About Phone Light](screenshots/09_about_phone_light.png) |
+
+| About Phone (Dark) | Nusantara Wings | ROM Stealth Settings |
+| :---: | :---: | :---: |
+| ![About Phone Dark](screenshots/10_about_phone_dark.png) | ![Nusantara Wings](screenshots/11_nusantara_wings.png) | ![ROM Stealth](screenshots/12_rom_stealth.png) |
+
+---
+
+## Highlights
+
+- **Christmas Edition UI & Smoothness (`v35`)**:
+  - Multi-color Christmas Wi-Fi status bar indicator and 55 custom Christmas XML vector icons across Quick Settings, Lockscreen, Volume Panel, Launcher3, Settings, and NusantaraWings.
+  - Display pipeline and scheduler tuning for SDM660 (`early_gl_app_phase_offset_ns=1500000`, `NUM_FRAMEBUFFER_SURFACE_BUFFERS=3`, `interactive` governor + `cpu_boost` + `schedtune`).
+- **Rootless SELinux & Multi-Profile Stability (`v36 - v37`)**:
+  - Dedicated `u:r:sys_cfg_sync:s0` SELinux policy running cleanly in `Enforcing` mode with `0` AVC denials.
+  - 4x faster profile switching in `sys_cfg_ctl`, 32-bit `mksh` overflow fix on `INSTALL_TIME`/`UPDATE_TIME`, `ProfileBridge` timeout raised to `30s`, and `UID 0` fallback fix in `AppProfileDetailActivity`.
+- **Anti-Fraud & Location Hardening (`v38`)**:
+  - Kernel `/proc/self/mounts` and `/proc/self/mountinfo` filter (`fs/proc_namespace.c`) hiding `usb-ffs`, `/adb`, `adb`, `magisk`, and `kernelsu` from `uid >= 10000`.
+  - `DisplayManager.getDisplays()` filter hiding virtual/overlay/Wi-Fi presentation displays from enrolled apps.
+  - Per-provider realistic telemetry in `StealthLocation` and `LocationManagerService` (`gps` 3.2-5.8m + `vAcc`/`sAcc`/`bAcc`; `fused` micro-jittered with 15-45ms delta; `network` 14-26m offset without altitude/speed/bearing).
+  - Android version compatibility badges (`Android <ver> (Match)` / `(Mismatch)` + `A10`) in `DevicePickerActivity`.
+
+---
+
+## Installation & Update Guide
+
+### Dirty Flash (Updating from `v35` / `v36` / `v37`, Data & Profiles Preserved)
+
+> **Note:** This is a Vanilla build with `addon.d` removed for stealth hygiene. Always re-flash GApps right after dirty-flashing the ROM.
+
+1. Copy `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip` and `NikGapps-core-arm64-10-20260204-signed.zip` to `/sdcard/`.
+2. Boot into Custom Recovery (OrangeFox / TWRP).
+3. **Do NOT wipe Data.**
+4. Flash `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip`.
+5. Immediately flash `NikGapps-core-arm64-10-20260204-signed.zip` (without rebooting in between).
+6. *(Optional, recommended for stealth)* Remove GApps leftovers in Recovery Terminal:
+   ```sh
+   mount /system_root 2>/dev/null || mount /system 2>/dev/null
+   rm -rf /system_root/system/addon.d /system_root/system/etc/nikgapps_logs /system/addon.d /system/etc/nikgapps_logs /sdcard/NikGapps
+   ```
+7. Wipe **Dalvik / ART Cache** and **Cache** only.
+8. Reboot System.
+
+### Clean Flash (Coming from Another ROM)
+
+1. Boot into Custom Recovery (OrangeFox / TWRP).
+2. Wipe **Dalvik / ART Cache**, **Cache**, **System**, **Vendor**, and **Data**.
+3. Flash `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip`.
+4. Flash `NikGapps-core-arm64-10-20260204-signed.zip`.
+5. Format Data (`yes`) if migrating from a differently encrypted ROM.
+6. Reboot System.
+
+### Recommended `StealthProfiles` Settings
+
+- Use `Stock` or a preset labeled **`Android 10 (Match)`** in `DevicePickerActivity` so the spoofed Android release matches Android 10 (`SDK 29`).
+
+---
+
+## Repository Contents
+
+- `screenshots/`: 12 live hardware screenshots captured on Redmi Note 7 (`lavender`).
+- `patches/`: Reference unified diffs exported from the `lavender` build tree (`device_xiaomi_lavender.patch`, `kernel_lavender_v38.patch`, `frameworks_v38_display_location.patch`).
+- `scripts/`: `apply_v38_grab_stealth.py` patch script for v38 hardening.
+- `Changelog.txt`: Full version history from `v35` through `v38`.
