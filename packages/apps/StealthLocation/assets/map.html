@@ -55,8 +55,8 @@ __LEAFLET_JS__
 const GMAPS_KEY = "AIzaSyCuyUv_PSmrgGKbXTftaL5yuqIwQp0yPtk";
 let activeEngine = "google"; // "google" | "osm"
 let satellite = false;
-let curLat = -7.566600;
-let curLng = 110.816700;
+let curLat = __INIT_LAT__;
+let curLng = __INIT_LNG__;
 let curZoom = 16;
 let gmap = null;
 let gCircle = null;
@@ -85,7 +85,7 @@ function notifyPick(lat, lng, immediate) {
       AndroidBridge.onMapPicked(curLat, curLng);
     }
   };
-  if (immediate) fn(); else pickTimer = setTimeout(fn, 180);
+  if (immediate) fn(); else pickTimer = setTimeout(fn, 100);
 }
 
 function setPinDragging(flag) {
@@ -144,12 +144,22 @@ window.initGoogleMap = function() {
     });
     googleSdkReady = true;
     gmap.addListener("dragstart", () => setPinDragging(true));
+    gmap.addListener("dragend", () => {
+      setPinDragging(false);
+      const c = gmap.getCenter();
+      if (activeEngine === "google" && c) {
+        curZoom = gmap.getZoom() || curZoom;
+        notifyPick(c.lat(), c.lng(), true);
+      }
+    });
     gmap.addListener("idle", () => {
       setPinDragging(false);
       const c = gmap.getCenter();
       if (activeEngine === "google" && c) {
         curZoom = gmap.getZoom() || curZoom;
-        notifyPick(c.lat(), c.lng(), false);
+        if (Math.abs(c.lat() - curLat) > 1e-7 || Math.abs(c.lng() - curLng) > 1e-7) {
+          notifyPick(c.lat(), c.lng(), false);
+        }
       }
     });
     gmap.addListener("click", (e) => {
@@ -263,7 +273,7 @@ window.zoomOut = function() {
   }
 };
 
-window.moveToLocation = function(lat, lng, zoom) {
+window.moveToLocation = function(lat, lng, zoom, silent) {
   curLat = lat; curLng = lng;
   if (zoom) curZoom = zoom;
   if (gmap && googleSdkReady) {
@@ -271,9 +281,9 @@ window.moveToLocation = function(lat, lng, zoom) {
     if (zoom) gmap.setZoom(curZoom);
   }
   if (omap) {
-    omap.setView([curLat, curLng], curZoom, { animate: true });
+    omap.setView([curLat, curLng], curZoom, { animate: !silent });
   }
-  notifyPick(curLat, curLng, true);
+  if (!silent) notifyPick(curLat, curLng, true);
 };
 
 window.setMockActiveVisual = function(active, lat, lng) {
@@ -282,14 +292,14 @@ window.setMockActiveVisual = function(active, lat, lng) {
   if (!active) return;
   if (gmap && googleSdkReady) {
     gCircle = new google.maps.Circle({
-      map: gmap, center: { lat, lng }, radius: 35,
+      map: gmap, center: { lat, lng }, radius: 35, clickable: false,
       strokeColor: "#166534", strokeOpacity: 0.9, strokeWeight: 2,
       fillColor: "#16A34A", fillOpacity: 0.22
     });
   }
   if (omap && typeof L !== "undefined") {
     oCircle = L.circle([lat, lng], {
-      radius: 35, color: "#166534", weight: 2, fillColor: "#16A34A", fillOpacity: 0.22
+      radius: 35, interactive: false, color: "#166534", weight: 2, fillColor: "#16A34A", fillOpacity: 0.22
     }).addTo(omap);
   }
 };
@@ -297,7 +307,6 @@ window.setMockActiveVisual = function(active, lat, lng) {
 // Boot immediately: local Leaflet renders tiles right away AND Google Maps JS API v3 upgrades live when ready!
 initLeaflet();
 loadGoogleSdk(false);
-notifyPick(curLat, curLng, true);
 </script>
 </body>
 </html>

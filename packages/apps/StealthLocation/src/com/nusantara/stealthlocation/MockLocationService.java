@@ -33,6 +33,7 @@ public final class MockLocationService extends Service {
     public static final String KEY_DRIFT = "mock_drift";
 
     public static final String ACTION_START = "com.nusantara.stealthlocation.START";
+    public static final String ACTION_UPDATE = "com.nusantara.stealthlocation.UPDATE";
     public static final String ACTION_STOP = "com.nusantara.stealthlocation.STOP";
     public static final String ACTION_STATUS = "com.nusantara.stealthlocation.STATUS";
 
@@ -57,6 +58,7 @@ public final class MockLocationService extends Service {
     private HandlerThread mThread;
     private Handler mHandler;
     private final Random mRand = new Random();
+    private volatile boolean mProvidersRegistered = false;
 
     private final Runnable mPushTick = new Runnable() {
         @Override
@@ -121,7 +123,7 @@ public final class MockLocationService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        if (intent != null && ACTION_START.equals(intent.getAction())) {
+        if (intent != null && (ACTION_START.equals(intent.getAction()) || ACTION_UPDATE.equals(intent.getAction()))) {
             sActiveLat = intent.getDoubleExtra(EXTRA_LAT, sActiveLat);
             sActiveLng = intent.getDoubleExtra(EXTRA_LNG, sActiveLng);
             String lbl = intent.getStringExtra(EXTRA_LABEL);
@@ -135,9 +137,15 @@ public final class MockLocationService extends Service {
                 return START_NOT_STICKY;
             }
         }
+        boolean updateOnly = sRunning && mProvidersRegistered
+                && intent != null && ACTION_UPDATE.equals(intent.getAction());
         saveState(true);
         startForeground(NOTIF_ID, buildNotification());
-        startMocking();
+        if (updateOnly) {
+            updateMockingInPlace();
+        } else {
+            startMocking();
+        }
         return START_REDELIVER_INTENT;
     }
 
@@ -171,7 +179,19 @@ public final class MockLocationService extends Service {
         sRunning = true;
         mHandler.removeCallbacks(mPushTick);
         mHandler.post(() -> {
-            registerProviders();
+            if (!mProvidersRegistered) {
+                registerProviders();
+            }
+            pushLocationOnce();
+            mHandler.postDelayed(mPushTick, 1000L);
+        });
+        broadcastStatus();
+    }
+
+    private void updateMockingInPlace() {
+        sRunning = true;
+        mHandler.removeCallbacks(mPushTick);
+        mHandler.post(() -> {
             pushLocationOnce();
             mHandler.postDelayed(mPushTick, 1000L);
         });
@@ -180,6 +200,7 @@ public final class MockLocationService extends Service {
 
     private void stopMocking() {
         sRunning = false;
+        mProvidersRegistered = false;
         if (mHandler != null) {
             mHandler.removeCallbacks(mPushTick);
             mHandler.post(this::unregisterProviders);
@@ -209,9 +230,11 @@ public final class MockLocationService extends Service {
                 Log.w(TAG, "addTestProvider(" + p + ") error: " + t.getMessage());
             }
         }
+        mProvidersRegistered = true;
     }
 
     private void unregisterProviders() {
+        mProvidersRegistered = false;
         if (mLm == null) return;
         for (String p : PROVIDERS) {
             try {

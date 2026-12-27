@@ -158,7 +158,7 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 mWeb.evaluateJavascript(
-                        String.format(Locale.US, "window.moveToLocation(%.6f, %.6f, 16);", mLat, mLng), null);
+                        String.format(Locale.US, "window.moveToLocation(%.6f, %.6f, 16, true);", mLat, mLng), null);
                 updateMockUi();
             }
         });
@@ -254,7 +254,6 @@ public final class MainActivity extends Activity {
             mWeb.evaluateJavascript("window.setEngine('google');", null);
             updateEngineChips();
             if (mCurrentDetail == null || "Offline".equals(mCurrentDetail.source)) scheduleReverseGeocode(mLat, mLng);
-            if (mCurrentDetail == null || "Offline".equals(mCurrentDetail.source)) scheduleReverseGeocode(mLat, mLng);
         });
         chipRow.addView(mBtnGoogle);
 
@@ -266,7 +265,6 @@ public final class MainActivity extends Activity {
             mEngine = "osm";
             mWeb.evaluateJavascript("window.setEngine('osm');", null);
             updateEngineChips();
-            if (mCurrentDetail == null || "Offline".equals(mCurrentDetail.source)) scheduleReverseGeocode(mLat, mLng);
             if (mCurrentDetail == null || "Offline".equals(mCurrentDetail.source)) scheduleReverseGeocode(mLat, mLng);
         });
         chipRow.addView(mBtnOsm, osmLp);
@@ -485,8 +483,10 @@ public final class MainActivity extends Activity {
                 mSearchInput.setText(item.title);
                 mLat = item.lat;
                 mLng = item.lng;
+                saveLastCoord();
+                pushLiveMockUpdateIfActive(item.title);
                 mWeb.evaluateJavascript(
-                        String.format(Locale.US, "window.moveToLocation(%.6f, %.6f, 17);", mLat, mLng), null);
+                        String.format(Locale.US, "window.moveToLocation(%.6f, %.6f, 17, true);", mLat, mLng), null);
                 scheduleReverseGeocode(mLat, mLng);
             }
         });
@@ -512,7 +512,10 @@ public final class MainActivity extends Activity {
         String html = readAssetText("map.html");
         String css = readAssetText("leaflet.css");
         String js = readAssetText("leaflet.js");
-        html = html.replace("__LEAFLET_CSS__", css).replace("__LEAFLET_JS__", js);
+        html = html.replace("__LEAFLET_CSS__", css)
+                .replace("__LEAFLET_JS__", js)
+                .replace("__INIT_LAT__", String.format(Locale.US, "%.6f", mLat))
+                .replace("__INIT_LNG__", String.format(Locale.US, "%.6f", mLng));
         mWeb.loadDataWithBaseURL("https://stealthgps.nusantara.local/", html, "text/html", "UTF-8", null);
     }
 
@@ -631,6 +634,21 @@ public final class MainActivity extends Activity {
                 .apply();
     }
 
+    private void pushLiveMockUpdateIfActive(String label) {
+        if (!MockLocationService.isPersistedActive(this)) return;
+        Intent svc = new Intent(MainActivity.this, MockLocationService.class);
+        svc.setAction(MockLocationService.ACTION_UPDATE);
+        svc.putExtra(MockLocationService.EXTRA_LAT, mLat);
+        svc.putExtra(MockLocationService.EXTRA_LNG, mLng);
+        if (!TextUtils.isEmpty(label)) {
+            svc.putExtra(MockLocationService.EXTRA_LABEL, label);
+        }
+        svc.putExtra(MockLocationService.EXTRA_DRIFT, mDriftSwitch != null && mDriftSwitch.isChecked());
+        try {
+            startForegroundService(svc);
+        } catch (Throwable ignored) {}
+    }
+
     private void scheduleReverseGeocode(double lat, double lng) {
         mCoordLine.setText(String.format(Locale.US, "%.6f, %.6f", lat, lng));
         mStreetTitle.setText("Mencari alamat jalan...");
@@ -643,16 +661,7 @@ public final class MainActivity extends Activity {
                 mStreetTitle.setText(det.primaryLine());
                 String sec = det.secondaryLine();
                 mAreaSubtitle.setText(TextUtils.isEmpty(sec) ? det.source : sec);
-                // If mock is already running and user picked a new spot, update live immediately
-                if (MockLocationService.isPersistedActive(this)) {
-                    Intent svc = new Intent(MainActivity.this, MockLocationService.class);
-                    svc.setAction(MockLocationService.ACTION_START);
-                    svc.putExtra(MockLocationService.EXTRA_LAT, mLat);
-                    svc.putExtra(MockLocationService.EXTRA_LNG, mLng);
-                    svc.putExtra(MockLocationService.EXTRA_LABEL, det.primaryLine());
-                    svc.putExtra(MockLocationService.EXTRA_DRIFT, mDriftSwitch.isChecked());
-                    startForegroundService(svc);
-                }
+                pushLiveMockUpdateIfActive(det.primaryLine());
             });
         });
         mUi.postDelayed(mPendingGeocode, 250);
@@ -722,8 +731,10 @@ public final class MainActivity extends Activity {
             if (loc != null) {
                 mLat = loc.getLatitude();
                 mLng = loc.getLongitude();
+                saveLastCoord();
+                pushLiveMockUpdateIfActive(null);
                 mWeb.evaluateJavascript(
-                        String.format(Locale.US, "window.moveToLocation(%.6f, %.6f, 16);", mLat, mLng), null);
+                        String.format(Locale.US, "window.moveToLocation(%.6f, %.6f, 16, true);", mLat, mLng), null);
                 scheduleReverseGeocode(mLat, mLng);
             } else {
                 Toast.makeText(this, "Belum ada fix GPS, geser peta untuk pilih titik", Toast.LENGTH_SHORT).show();
@@ -769,8 +780,10 @@ public final class MainActivity extends Activity {
                             JSONObject o = arr.getJSONObject(which);
                             mLat = o.getDouble("lat");
                             mLng = o.getDouble("lng");
+                            saveLastCoord();
+                            pushLiveMockUpdateIfActive(o.optString("name", null));
                             mWeb.evaluateJavascript(
-                                    String.format(Locale.US, "window.moveToLocation(%.6f, %.6f, 17);", mLat, mLng), null);
+                                    String.format(Locale.US, "window.moveToLocation(%.6f, %.6f, 17, true);", mLat, mLng), null);
                             scheduleReverseGeocode(mLat, mLng);
                         } catch (Throwable ignored) {}
                     })
@@ -779,13 +792,14 @@ public final class MainActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
-    private final class MapJsBridge {
+    public final class MapJsBridge {
         @JavascriptInterface
         public void onMapPicked(double lat, double lng) {
             mUi.post(() -> {
                 mLat = lat;
                 mLng = lng;
                 saveLastCoord();
+                pushLiveMockUpdateIfActive(null);
                 scheduleReverseGeocode(lat, lng);
             });
         }
