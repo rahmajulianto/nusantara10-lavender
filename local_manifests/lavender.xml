@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <!-- Xiaomi Redmi Note 7 (lavender) NusantaraProject 5.8 LTS (Android 10) -->
+    <project name="rahmajulianto/android_device_xiaomi_lavender" path="device/xiaomi/lavender" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/android_kernel_xiaomi_sdm660" path="kernel/xiaomi/sdm660" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/proprietary_vendor_xiaomi_lavender" path="vendor/xiaomi/lavender" remote="github" revision="nad-10" />
+</manifest>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5" />
+<style>
+__LEAFLET_CSS__
+</style>
+<style>
+  html, body, #gmap, #omap {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #E8ECE9; font-family: sans-serif;
+  }
+  #gmap, #omap { position: absolute; inset: 0; }
+  #gmap { display: none; z-index: 10; }
+  #omap { display: block; z-index: 5; }
+  .pin-wrap {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -100%);
+    pointer-events: none; z-index: 900; transition: transform 0.14s ease;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
+  }
+  .pin-wrap.dragging { transform: translate(-50%, -118%) scale(1.08); }
+  .pin-dot {
+    position: fixed; left: 50%; top: 50%; width: 10px; height: 10px;
+    margin-left: -5px; margin-top: -5px; border-radius: 50%;
+    background: rgba(185,28,28,0.45); border: 2px solid #F5C542;
+    pointer-events: none; z-index: 890;
+  }
+  #net-badge {
+    position: fixed; top: 158px; left: 50%; transform: translateX(-50%);
+    background: rgba(24,14,16,0.88); color: #FFF; padding: 6px 14px;
+    border-radius: 99px; font-size: 12px; z-index: 950; display: none;
+    border: 1px solid #F5C542; white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="omap"></div>
+<div id="gmap"></div>
+<div class="pin-dot"></div>
+<div class="pin-wrap" id="pinWrap">
+  <svg width="42" height="52" viewBox="0 0 42 52">
+    <path d="M21 2C11.06 2 3 10.06 3 20c0 13.5 18 30 18 30s18-16.5 18-30C39 10.06 30.94 2 21 2z"
+          fill="#B91C1C" stroke="#F5C542" stroke-width="2.5"/>
+    <circle cx="21" cy="19.5" r="7.5" fill="#FFFFFF"/>
+    <circle cx="21" cy="19.5" r="3.6" fill="#166534"/>
+  </svg>
+</div>
+<div id="net-badge"></div>
+
+<script>
+__LEAFLET_JS__
+</script>
+<script>
+const GMAPS_KEY = "AIzaSyCuyUv_PSmrgGKbXTftaL5yuqIwQp0yPtk";
+let activeEngine = "google"; // "google" | "osm"
+let satellite = false;
+let curLat = -7.566600;
+let curLng = 110.816700;
+let curZoom = 16;
+let gmap = null;
+let gCircle = null;
+let googleSdkReady = false;
+let googleSdkLoading = false;
+let omap = null;
+let oTile = null;
+let oCircle = null;
+let pickTimer = null;
+let badgeTimer = null;
+
+function showBadge(msg, ms) {
+  const el = document.getElementById("net-badge");
+  if (!msg) { el.style.display = "none"; return; }
+  el.textContent = msg;
+  el.style.display = "block";
+  if (badgeTimer) clearTimeout(badgeTimer);
+  if (ms > 0) badgeTimer = setTimeout(() => { el.style.display = "none"; }, ms);
+}
+
+function notifyPick(lat, lng, immediate) {
+  curLat = lat; curLng = lng;
+  if (pickTimer) clearTimeout(pickTimer);
+  const fn = () => {
+    if (window.AndroidBridge && AndroidBridge.onMapPicked) {
+      AndroidBridge.onMapPicked(curLat, curLng);
+    }
+  };
+  if (immediate) fn(); else pickTimer = setTimeout(fn, 180);
+}
+
+function setPinDragging(flag) {
+  const el = document.getElementById("pinWrap");
+  if (flag) el.classList.add("dragging"); else el.classList.remove("dragging");
+}
+
+function initLeaflet() {
+  if (omap || typeof L === "undefined") return;
+  omap = L.map("omap", { zoomControl: false, attributionControl: false, touchZoom: true, doubleClickZoom: true, scrollWheelZoom: true, minZoom: 3, maxZoom: 20 }).setView([curLat, curLng], curZoom);
+  updateLeafletTiles();
+  omap.on("movestart", () => setPinDragging(true));
+  omap.on("moveend", () => {
+    setPinDragging(false);
+    const c = omap.getCenter();
+    curZoom = omap.getZoom();
+    if (!isUsingGoogleJs()) notifyPick(c.lat, c.lng, false);
+  });
+  omap.on("click", (e) => {
+    omap.panTo(e.latlng, { animate: true });
+    notifyPick(e.latlng.lat, e.latlng.lng, true);
+  });
+}
+
+function isUsingGoogleJs() {
+  return activeEngine === "google" && googleSdkReady && gmap && document.getElementById("gmap").style.display === "block";
+}
+
+function updateLeafletTiles() {
+  if (!omap || typeof L === "undefined") return;
+  if (oTile) omap.removeLayer(oTile);
+  let url;
+  if (activeEngine === "google") {
+    // Google Maps tile layer (instant render while JS SDK loads or if JS SDK auth/billing fails!)
+    url = satellite
+      ? "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
+      : "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}";
+  } else {
+    // OpenStreetMap / Esri Open API
+    url = satellite
+      ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+      : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  }
+  oTile = L.tileLayer(url, { maxZoom: 20, crossOrigin: true }).addTo(omap);
+}
+
+window.initGoogleMap = function() {
+  googleSdkLoading = false;
+  try {
+    gmap = new google.maps.Map(document.getElementById("gmap"), {
+      center: { lat: curLat, lng: curLng },
+      zoom: curZoom,
+      disableDefaultUI: true,
+      gestureHandling: "greedy",
+      mapTypeId: satellite ? "hybrid" : "roadmap"
+    });
+    googleSdkReady = true;
+    gmap.addListener("dragstart", () => setPinDragging(true));
+    gmap.addListener("idle", () => {
+      setPinDragging(false);
+      const c = gmap.getCenter();
+      if (activeEngine === "google" && c) {
+        curZoom = gmap.getZoom() || curZoom;
+        notifyPick(c.lat(), c.lng(), false);
+      }
+    });
+    gmap.addListener("click", (e) => {
+      if (e && e.latLng) {
+        gmap.panTo(e.latLng);
+        notifyPick(e.latLng.lat(), e.latLng.lng(), true);
+      }
+    });
+    if (activeEngine === "google") {
+      document.getElementById("gmap").style.display = "block";
+      document.getElementById("omap").style.display = "none";
+      showBadge("", 0);
+    }
+  } catch (e) {
+    googleSdkReady = false;
+    showGoogleTileFallback();
+  }
+};
+
+window.gm_authFailure = function() {
+  googleSdkReady = false;
+  googleSdkLoading = false;
+  showGoogleTileFallback();
+};
+
+function showGoogleTileFallback() {
+  document.getElementById("gmap").style.display = "none";
+  document.getElementById("omap").style.display = "block";
+  initLeaflet();
+  updateLeafletTiles();
+  if (omap) {
+    omap.invalidateSize();
+    omap.setView([curLat, curLng], curZoom);
+  }
+}
+
+function loadGoogleSdk(forceRetry) {
+  if (googleSdkReady && gmap) {
+    document.getElementById("gmap").style.display = "block";
+    document.getElementById("omap").style.display = "none";
+    gmap.setCenter({ lat: curLat, lng: curLng });
+    gmap.setZoom(curZoom);
+    return;
+  }
+  // Always show Google tiles via local Leaflet immediately so map is NEVER blank!
+  showGoogleTileFallback();
+  if (googleSdkLoading && !forceRetry) return;
+  const old = document.getElementById("gmaps-sdk");
+  if (old) old.remove();
+  googleSdkLoading = true;
+  const s = document.createElement("script");
+  s.id = "gmaps-sdk";
+  s.async = true;
+  s.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(GMAPS_KEY) + "&callback=initGoogleMap";
+  s.onerror = () => {
+    googleSdkLoading = false;
+    googleSdkReady = false;
+    if (activeEngine === "google") showGoogleTileFallback();
+  };
+  document.head.appendChild(s);
+}
+
+window.setEngine = function(engine) {
+  activeEngine = (engine === "osm") ? "osm" : "google";
+  if (activeEngine === "google") {
+    loadGoogleSdk(true);
+  } else {
+    document.getElementById("gmap").style.display = "none";
+    document.getElementById("omap").style.display = "block";
+    initLeaflet();
+    updateLeafletTiles();
+    if (omap) {
+      omap.invalidateSize();
+      omap.setView([curLat, curLng], curZoom);
+    }
+  }
+  if (window.AndroidBridge && AndroidBridge.onEngineChanged) {
+    AndroidBridge.onEngineChanged(activeEngine);
+  }
+};
+
+window.setSatellite = function(sat) {
+  satellite = !!sat;
+  if (gmap && googleSdkReady) {
+    gmap.setMapTypeId(satellite ? "hybrid" : "roadmap");
+  }
+  updateLeafletTiles();
+};
+
+window.zoomIn = function() {
+  curZoom = Math.min(20, (curZoom || 16) + 1);
+  if (gmap && googleSdkReady) {
+    const gz = gmap.getZoom();
+    curZoom = Math.min(20, (typeof gz === "number" ? gz : curZoom - 1) + 1);
+    gmap.setZoom(curZoom);
+  }
+  if (omap) {
+    omap.setZoom(curZoom, { animate: true });
+  }
+};
+
+window.zoomOut = function() {
+  curZoom = Math.max(3, (curZoom || 16) - 1);
+  if (gmap && googleSdkReady) {
+    const gz = gmap.getZoom();
+    curZoom = Math.max(3, (typeof gz === "number" ? gz : curZoom + 1) - 1);
+    gmap.setZoom(curZoom);
+  }
+  if (omap) {
+    omap.setZoom(curZoom, { animate: true });
+  }
+};
+
+window.moveToLocation = function(lat, lng, zoom) {
+  curLat = lat; curLng = lng;
+  if (zoom) curZoom = zoom;
+  if (gmap && googleSdkReady) {
+    gmap.panTo({ lat: curLat, lng: curLng });
+    if (zoom) gmap.setZoom(curZoom);
+  }
+  if (omap) {
+    omap.setView([curLat, curLng], curZoom, { animate: true });
+  }
+  notifyPick(curLat, curLng, true);
+};
+
+window.setMockActiveVisual = function(active, lat, lng) {
+  if (gCircle) { gCircle.setMap(null); gCircle = null; }
+  if (oCircle && omap) { omap.removeLayer(oCircle); oCircle = null; }
+  if (!active) return;
+  if (gmap && googleSdkReady) {
+    gCircle = new google.maps.Circle({
+      map: gmap, center: { lat, lng }, radius: 35,
+      strokeColor: "#166534", strokeOpacity: 0.9, strokeWeight: 2,
+      fillColor: "#16A34A", fillOpacity: 0.22
+    });
+  }
+  if (omap && typeof L !== "undefined") {
+    oCircle = L.circle([lat, lng], {
+      radius: 35, color: "#166534", weight: 2, fillColor: "#16A34A", fillOpacity: 0.22
+    }).addTo(omap);
+  }
+};
+
+// Boot immediately: local Leaflet renders tiles right away AND Google Maps JS API v3 upgrades live when ready!
+initLeaflet();
+loadGoogleSdk(false);
+notifyPick(curLat, curLng, true);
+</script>
+</body>
+</html>

@@ -4,12 +4,18 @@ Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release
 
 ## Verified Release (`v38` / 27 Dec 2026)
 
-- **ROM ZIP**: `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip` (`882 MB`)
+- **ROM ZIP**: `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip` (`882 MB`, download from [GitHub Releases](https://github.com/rahmajulianto/nusantara10-lavender/releases/tag/v38))
 - **SHA-256**: `1c675d20ba6b6d96303875f511f6f132dc67db04b9736db88491324e2ad23811`
 - **Kernel**: `Linux 4.4.247-perf #42` (BakaSU + ROM Stealth)
 - **Build Type**: Vanilla Build (no GApps bundled, `addon.d` stripped for stealth)
 - **SELinux**: `Enforcing` (`0` AVC denials on `sys_cfg_sync`)
-- **ROM Stealth Source**: [`rahmajulianto/rom-stealth`](https://github.com/rahmajulianto/rom-stealth) (`c79b296`)
+- **Sources**:
+  - Device Tree: [`rahmajulianto/android_device_xiaomi_lavender`](https://github.com/rahmajulianto/android_device_xiaomi_lavender) (`nad-10`)
+  - Kernel Source: [`rahmajulianto/android_kernel_xiaomi_sdm660`](https://github.com/rahmajulianto/android_kernel_xiaomi_sdm660) (`nad-10`)
+  - Vendor Blobs: [`rahmajulianto/proprietary_vendor_xiaomi_lavender`](https://github.com/rahmajulianto/proprietary_vendor_xiaomi_lavender) (`nad-10`)
+  - ROM Stealth Stack: [`rahmajulianto/rom-stealth`](https://github.com/rahmajulianto/rom-stealth) (`main`)
+  - Local Manifest: [`local_manifests/lavender.xml`](local_manifests/lavender.xml)
+  - StealthLocation App: [`packages/apps/StealthLocation`](packages/apps/StealthLocation)
 
 ### Live Hardware Verification (`Redmi Note 7` / `lavender`)
 
