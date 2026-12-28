@@ -1,0 +1,48 @@
+diff --git a/core/java/com/android/internal/custom/hardware/LineageHardwareManager.java b/core/java/com/android/internal/custom/hardware/LineageHardwareManager.java
+index e388f0be..54d33805 100644
+--- a/core/java/com/android/internal/custom/hardware/LineageHardwareManager.java
++++ b/core/java/com/android/internal/custom/hardware/LineageHardwareManager.java
+@@ -208,8 +208,8 @@ public final class LineageHardwareManager {
+      * @return true if the feature is supported, false otherwise.
+      */
+     public boolean isSupported(int feature) {
+-        return (isSupportedHIDL(feature) || isSupportedLegacy(feature)) &&
+-            mContext.getResources().getBoolean(R.bool.config_liveDisplayAvailable);
++        return mContext.getResources().getBoolean(R.bool.config_liveDisplayAvailable) &&
++            (isSupportedHIDL(feature) || isSupportedLegacy(feature));
+     }
+ 
+     private boolean isSupportedHIDL(int feature) {
+@@ -233,23 +233,23 @@ public final class LineageHardwareManager {
+         try {
+             switch (feature) {
+                 case FEATURE_ADAPTIVE_BACKLIGHT:
+-                    return IAdaptiveBacklight.getService(true);
++                    return IAdaptiveBacklight.getService(false);
+                 case FEATURE_AUTO_CONTRAST:
+-                    return IAutoContrast.getService(true);
++                    return IAutoContrast.getService(false);
+                 case FEATURE_COLOR_BALANCE:
+-                    return IColorBalance.getService(true);
++                    return IColorBalance.getService(false);
+                 case FEATURE_COLOR_ENHANCEMENT:
+-                    return IColorEnhancement.getService(true);
++                    return IColorEnhancement.getService(false);
+                 case FEATURE_DISPLAY_COLOR_CALIBRATION:
+-                    return IDisplayColorCalibration.getService(true);
++                    return IDisplayColorCalibration.getService(false);
+                 case FEATURE_DISPLAY_MODES:
+-                    return IDisplayModes.getService(true);
++                    return IDisplayModes.getService(false);
+                 case FEATURE_PICTURE_ADJUSTMENT:
+-                    return IPictureAdjustment.getService(true);
++                    return IPictureAdjustment.getService(false);
+                 case FEATURE_READING_ENHANCEMENT:
+-                    return IReadingEnhancement.getService(true);
++                    return IReadingEnhancement.getService(false);
+                 case FEATURE_SUNLIGHT_ENHANCEMENT:
+-                    return ISunlightEnhancement.getService(true);
++                    return ISunlightEnhancement.getService(false);
+             }
+         } catch (NoSuchElementException | RemoteException e) {
+         }
