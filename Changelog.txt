@@ -3,6 +3,42 @@ Maintainer: @admsoloraya
 Android 10 (API 29) | Kernel Linux 4.4.247-perf (BakaSU + ROM Stealth) | SELinux Enforcing
 
 ========================================================================
+v38 + ROM Stealth v39 MockFix v2 (2026-12-28) - Decrypted & Mock GPS Fix
+========================================================================
+ZIP: Nusantara-EOL-lavender-27122026-v38-ROMStealth-v39-MockFix-v2.zip (934 MB)
+SHA-256: 1dac6754960dc4e41f3af6c3bb5cfea0d628cc5996677ef853b7b17ed0e6b1f4
+Kernel: Linux 4.4.247-perf #8 SMP PREEMPT Mon Dec 28 03:05:33 UTC 2026
+
+Fixed / Changed:
+- LocationManagerService.java (isTrustedStealthMockCaller): accepts
+  privileged /system/priv-app/StealthLocation/ (FLAG_SYSTEM +
+  isPrivilegedApp() + exact UID ownership) in addition to platform
+  SIGNATURE_MATCH, fixing MOCK_LOCATION denial when framework-res and
+  StealthLocation have different build signing keys.
+- Decrypted /data by default (rootdir/etc/fstab.qcom): changed userdata
+  flag from fileencryption=ice to encryptable=footer so /data stays
+  unencrypted (ro.crypto.state=unencrypted) without separate DFE ZIP.
+- Integrated full ROM Stealth v39.0 stack (Wave 2 Java/privacy
+  hardening, OEM VFS virtualization, CLOCK_BOOTTIME alignment,
+  libandroid_prop_compat + libandroid_runtime 32/64, StealthLocation
+  v1.2, StealthProfiles v2.3, 5284-profile stealth_devices.db) on top
+  of v38 Christmas Edition UI.
+- DisplayManager.java: also filters single getDisplay(int) for
+  non-default TYPE_VIRTUAL / TYPE_OVERLAY / TYPE_WIFI when enrolled.
+
+Verified Live (lavender):
+- Clean flash + Format Data (ext4 without encrypt feature): booted
+  cleanly with ro.crypto.state=unencrypted, SELinux=Enforcing,
+  ro.debuggable=0, ro.build.type=user, ro.build.tags=release-keys,
+  ro.boot.verifiedbootstate=green, sys_cfg_sync=running.
+- StealthLocation v1.2 live test (without Developer Options mock app):
+  Start -> gps/network/fused active at -7.566602, 110.816702 with 0
+  MOCK_LOCATION errors and no mock flag; map drag shifted live to
+  -7.569965, 110.820240 across all three providers; clean Stop.
+- StealthProfiles v2.3 & Settings -> ROM Stealth resumed cleanly with
+  0 timeout / 0 sys_cfg AVC denials.
+
+========================================================================
 v38 (2026-12-27) - Anti-Fraud Mount/Display/Location Hardening
 ========================================================================
 ZIP: Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip (882 MB)

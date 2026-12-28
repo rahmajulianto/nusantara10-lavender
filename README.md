@@ -2,7 +2,15 @@
 
 Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release-keys`, Christmas Edition + ROM Stealth) maintained by **@admsoloraya**.
 
-## Verified Release (`v38` / 27 Dec 2026)
+## Latest Verified Build (`v38 + ROM Stealth v39 MockFix v2` / 28 Dec 2026)
+
+- **ROM ZIP**: `Nusantara-EOL-lavender-27122026-v38-ROMStealth-v39-MockFix-v2.zip` (`934 MB`)
+- **SHA-256**: `1dac6754960dc4e41f3af6c3bb5cfea0d628cc5996677ef853b7b17ed0e6b1f4`
+- **Kernel**: `Linux 4.4.247-perf #8` (BakaSU + ROM Stealth v39.0)
+- **Storage Encryption**: Decrypted by default (`vendor/etc/fstab.qcom` `encryptable=footer`, `ro.crypto.state=unencrypted` after Format Data)
+- **StealthLocation Fix**: `isTrustedStealthMockCaller()` in `LocationManagerService.java` accepts privileged `/system/priv-app/StealthLocation/` (`FLAG_SYSTEM` + `isPrivilegedApp()` + exact UID match), eliminating `MOCK_LOCATION` denial across signing keys; live-verified start/drag/stop across `gps`, `network`, and `fused` with no `mock` flag and no Developer Options mock toggle required.
+
+## Base Release (`v38` / 27 Dec 2026)
 
 - **ROM ZIP**: `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip` (`882 MB`, download from [GitHub Releases](https://github.com/rahmajulianto/nusantara10-lavender/releases/tag/v38))
 - **SHA-256**: `1c675d20ba6b6d96303875f511f6f132dc67db04b9736db88491324e2ad23811`

@@ -1,8 +1,25 @@
 diff --git a/core/java/android/hardware/display/DisplayManager.java b/core/java/android/hardware/display/DisplayManager.java
-index 0b25dbd7..b4d19540 100644
+index 0b25dbd7..a82f3cf7 100644
 --- a/core/java/android/hardware/display/DisplayManager.java
 +++ b/core/java/android/hardware/display/DisplayManager.java
-@@ -367,6 +367,18 @@ public final class DisplayManager {
+@@ -326,7 +326,15 @@ public final class DisplayManager {
+      */
+     public Display getDisplay(int displayId) {
+         synchronized (mLock) {
+-            return getOrCreateDisplayLocked(displayId, false /*assumeValid*/);
++            Display d = getOrCreateDisplayLocked(displayId, false /*assumeValid*/);
++            /* rom_stealth_hide_virtual_display_single */
++            if (d != null && d.getDisplayId() != Display.DEFAULT_DISPLAY && android.app.StealthProfileHook.isEnrolled()) {
++                int t = d.getType();
++                if (t == Display.TYPE_VIRTUAL || t == Display.TYPE_OVERLAY || t == Display.TYPE_WIFI) {
++                    return null;
++                }
++            }
++            return d;
+         }
+     }
+ 
+@@ -367,6 +375,18 @@ public final class DisplayManager {
                      addPresentationDisplaysLocked(mTempDisplays, displayIds, Display.TYPE_OVERLAY);
                      addPresentationDisplaysLocked(mTempDisplays, displayIds, Display.TYPE_VIRTUAL);
                  }
@@ -22,7 +39,7 @@ index 0b25dbd7..b4d19540 100644
              } finally {
                  mTempDisplays.clear();
 diff --git a/services/core/java/com/android/server/LocationManagerService.java b/services/core/java/com/android/server/LocationManagerService.java
-index 90e46703..b1456617 100644
+index 90e46703..8bc66c59 100644
 --- a/services/core/java/com/android/server/LocationManagerService.java
 +++ b/services/core/java/com/android/server/LocationManagerService.java
 @@ -2005,11 +2005,15 @@ public class LocationManagerService extends ILocationManager.Stub {
@@ -63,7 +80,7 @@ index 90e46703..b1456617 100644
          if (!location.isComplete()) {
              Log.w(TAG, "Dropping incomplete location: " + location);
              return;
-@@ -3512,7 +3522,109 @@ public class LocationManagerService extends ILocationManager.Stub {
+@@ -3512,7 +3522,124 @@ public class LocationManagerService extends ILocationManager.Stub {
  
      // Mock Providers
  
@@ -123,17 +140,32 @@ index 90e46703..b1456617 100644
 +        }
 +        final long ident = Binder.clearCallingIdentity();
 +        try {
-+            if (mPackageManager.checkSignatures(Process.SYSTEM_UID, uid)
-+                    != PackageManager.SIGNATURE_MATCH) {
-+                return false;
-+            }
 +            String[] pkgs = mPackageManager.getPackagesForUid(uid);
++            boolean uidOwnsPkg = false;
 +            if (pkgs != null) {
 +                for (String p : pkgs) {
 +                    if (STEALTH_MOCK_PKG.equals(p)) {
-+                        return true;
++                        uidOwnsPkg = true;
++                        break;
 +                    }
 +                }
++            }
++            if (!uidOwnsPkg) {
++                return false;
++            }
++            if (mPackageManager.checkSignatures(Process.SYSTEM_UID, uid)
++                    == PackageManager.SIGNATURE_MATCH) {
++                return true;
++            }
++            ApplicationInfo ai = mPackageManager.getApplicationInfoAsUser(
++                    STEALTH_MOCK_PKG, 0, UserHandle.getUserId(uid));
++            if (ai != null
++                    && ai.uid == uid
++                    && (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0
++                    && ai.isPrivilegedApp()
++                    && ai.sourceDir != null
++                    && ai.sourceDir.startsWith("/system/priv-app/StealthLocation/")) {
++                return true;
 +            }
 +        } catch (Throwable ignored) {
 +        } finally {
@@ -173,7 +205,7 @@ index 90e46703..b1456617 100644
          return mAppOps.checkOp(AppOpsManager.OP_MOCK_LOCATION, Binder.getCallingUid(),
                  opPackageName) == AppOpsManager.MODE_ALLOWED;
      }
-@@ -3578,6 +3690,21 @@ public class LocationManagerService extends ILocationManager.Stub {
+@@ -3578,6 +3705,21 @@ public class LocationManagerService extends ILocationManager.Stub {
                  if (realProvider != null) {
                      addProviderLocked(realProvider);
                  }
@@ -195,7 +227,7 @@ index 90e46703..b1456617 100644
              } finally {
                  Binder.restoreCallingIdentity(identity);
              }
-@@ -3605,6 +3732,34 @@ public class LocationManagerService extends ILocationManager.Stub {
+@@ -3605,6 +3747,34 @@ public class LocationManagerService extends ILocationManager.Stub {
                          providerName + "!=" + location.getProvider());
              }
  
