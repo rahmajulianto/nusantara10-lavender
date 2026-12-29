@@ -1,5 +1,10 @@
 #TITLE: Nusantara 5.8 · Christmas Edition
-#SUBTITLE: Redmi Note 7 (lavender) · 30 Dec 2026 · ROM Stealth v39.4 Final
+#SUBTITLE: Redmi Note 7 (lavender) · 30 Dec 2026 · ROM Stealth v39.5 Final
+
+[Tokopedia & Multi-Profile Deep Hardening (v39.5)]
+- Closed liboecsec_ov.so differential errno-oracle in fs/namei.c (mknodat EEXIST->EACCES and unlinkat ENOENT on blocked/hidden paths)
+- Added deterministic per-UID bijective inode isolation (rom_stealth_adjust_inode) across fs/stat.c, fs/readdir.c, and fs/proc/task_mmu.c for enrolled multi-profile apps (closes libbd-install JNIUtils.getInInfos cross-profile hardware inode tracking)
+- Added per-profile WifiManager.getDhcpInfo(), PowerProfile battery.capacity, and BatteryManager charge counter scaling in StealthProfileHook
 
 [Auto-Protect Apps (Zero Manual Input)]
 - Added unified Auto-Protect All User Apps switch (ON by default) across Hide Dev/ADB, Hide Mock Location, Hide App List, and Hide Accessibility
@@ -7,17 +12,17 @@
 - Added optional Auto-Isolate New App Profiles switch and Auto-Protect Exclusions picker inside Settings -> ROM Stealth
 
 [Kernel, BakaSU & SUSFS v2.4.0 Hardening]
-- Kernel Linux 4.4.247-perf with BakaSU (42701), SUSFS v2.4.0 (NonGKI_Kernel_Build_2nd), and native BRENE hardening in sys_cfg_sync
-- Closed raw SVC #0 vectors: fs/xattr.c (getxattr/lgetxattr/listxattr & security.selinux sanitization), inotify_add_watch, /proc/net/{unix,tcp,tcp6}, sysinfo(2), /proc/%d/attr/prev, and /dev/__properties__/* trie
-- Fixed Honeypot Detector VFS/Kernel [C5] mount topology, [B6] priority anchor consistency, and [B14] priority timing step (0/100 CLEAN)
-- Fixed Mount peer-group parity and restored StealthLocation (Stealth GPS) launcher icon via Launcher3 SUSFS UID exemption
+- Kernel Linux 4.4.247-perf #15 with BakaSU (42701), SUSFS v2.4.0 (NonGKI_Kernel_Build_2nd), and native BRENE hardening in sys_cfg_sync
+- Closed raw SVC #0 vectors: fs/xattr.c, inotify_add_watch, /proc/net/{unix,tcp,tcp6}, sysinfo(2), /proc/%d/attr/prev, and /dev/__properties__/* trie
+- Verified Honeypot Detector v2.6.1 Attest/TEE PASS and VFS/Kernel PASS (0/100) and Duck Detector 0 Danger (Mount clean, FindSulist 0/25)
+- Restored StealthLocation (Stealth GPS) launcher icon via UID >= 10000 SUSFS path whitelist
 
-[Shopee, ShopeePay & Banking Hardening]
-- Hooked native NDK AMediaDrm_getPropertyByteArray("deviceUniqueId") in libmediandk.so (64/32-bit) bit-identical to Java MediaDrm
-- Isolated boot_count and Phenotype_boot_count per profile; enforced lockstate props and expanded VFS/dirent probe blocking
-- Verified Play Integrity via native AlwaysStrong + RKP-Mfr-Auto-Match (zero hooks when disabled)
+[Shopee & ShopeePay Fingerprint Parity]
+- Hooked native NDK AMediaDrm_getPropertyByteArray("deviceUniqueId") in libmediandk.so (64-bit & 32-bit) to match Java MediaDrm bit-for-bit
+- Isolated per-profile boot_count and Phenotype_boot_count in SettingsProvider and StealthProfileHook
+- Normalized lockstate properties and hid custom ROM / recovery / Xposed probe paths
 
-[UI/UX & System Polish]
-- Redesigned About Phone cards, telemetry tiles, and grouped MD3 preference surfaces matching Christmas MD3 theme
-- Fixed SettingsHomepageActivity startup crash and eliminated page transition flicker (opaque surfaces, removed FLAG_SHOW_WALLPAPER)
-- Fixed Stay Awake on USB toggle in ROM Stealth -> Rescue & Runtime via UsbManager.ACTION_USB_STATE without Developer Options
+[UI/UX, Settings & Stay Awake]
+- Eliminated Settings startup crash and page-transition flicker via opaque dark Christmas surfaces in NadClearSystemOverlay
+- Redesigned About Phone into cohesive Christmas MD3 telemetry tiles and rounded cards
+- Fixed Stay Awake while USB Connected without enabling Developer Options

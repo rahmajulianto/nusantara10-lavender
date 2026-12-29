@@ -1,29 +1,29 @@
 # NusantaraProject 5.8 LTS (EOL) — Redmi Note 7 (`lavender`)
 
 ![Android 10](https://img.shields.io/badge/Android-10%20(API%2029)-3DDC84?style=flat-square&logo=android)
-![Kernel 4.4.247](https://img.shields.io/badge/Kernel-4.4.247--perf%20%2314-orange?style=flat-square&logo=linux)
+![Kernel 4.4.247](https://img.shields.io/badge/Kernel-4.4.247--perf%20%2315-orange?style=flat-square&logo=linux)
 ![BakaSU + SUSFS](https://img.shields.io/badge/BakaSU%2042701-SUSFS%20v2.4.0%20%2B%20BRENE-red?style=flat-square)
 ![SELinux Enforcing](https://img.shields.io/badge/SELinux-Enforcing-brightgreen?style=flat-square)
-![ROM Stealth v39.4](https://img.shields.io/badge/ROM%20Stealth-v39.4%20Final-crimson?style=flat-square)
+![ROM Stealth v39.4](https://img.shields.io/badge/ROM%20Stealth-v39.5%20Final-crimson?style=flat-square)
 
-Custom build of **NusantaraProject 5.8 LTS (Android 10, Vanilla)** for **Xiaomi Redmi Note 7 (`lavender`, SDM660)** featuring **Christmas Edition MD3 UI**, **BakaSU 42701 + SUSFS v2.4.0 + native BRENE hardening**, **AlwaysStrong Play Integrity (native in Settings, zero Zygisk)**, **ROM Stealth v39.4 (Auto-Protect Apps)**, **App Profiles Multi-Profile Isolation**, and **Stealth GPS** rootless mock location.
+Custom build of **NusantaraProject 5.8 LTS (Android 10, Vanilla)** for **Xiaomi Redmi Note 7 (`lavender`, SDM660)** featuring **Christmas Edition MD3 UI**, **BakaSU 42701 + SUSFS v2.4.0 + native BRENE hardening**, **AlwaysStrong Play Integrity (native in Settings, zero Zygisk)**, **ROM Stealth v39.5 (Auto-Protect Apps)**, **App Profiles Multi-Profile Isolation**, and **Stealth GPS** rootless mock location.
 
 ---
 
-## Latest Release: v38 + ROM Stealth v39.4 Final (30 Dec 2026)
+## Latest Release: v38 + ROM Stealth v39.5 Final (30 Dec 2026)
 
-- **GitHub Release**: [v38-v39.4-susfs240-brene-20261230](https://github.com/rahmajulianto/nusantara10-lavender/releases/tag/v38-v39.4-susfs240-brene-20261230)
-- **ROM OTA ZIP**: [`Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip`](https://github.com/rahmajulianto/nusantara10-lavender/releases/download/v38-v39.4-susfs240-brene-20261230/Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip) (`980,090,083` bytes)
-  - SHA-256: `6dd9dec53088ce49302fb30f20ca0adabec44aabaab28d2805b2a82d645a6f13`
-- **GApps ZIP**: [`PixelGApps-Core-Q-lavender.zip`](https://github.com/rahmajulianto/nusantara10-lavender/releases/download/v38-v39.4-susfs240-brene-20261230/PixelGApps-Core-Q-lavender.zip) (`85,621,190` bytes)
+- **GitHub Release**: [v38-v39.5-susfs240-brene-20261230](https://github.com/rahmajulianto/nusantara10-lavender/releases/tag/v38-v39.5-susfs240-brene-20261230)
+- **ROM OTA ZIP**: [`Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.5-BakaSU42701-SUSFSv240-BRENE-Final.zip`](https://github.com/rahmajulianto/nusantara10-lavender/releases/download/v38-v39.5-susfs240-brene-20261230/Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.5-BakaSU42701-SUSFSv240-BRENE-Final.zip) (`980,102,483` bytes)
+  - SHA-256: `b32b6302128064069f8a7507c07f8f37964c8f9085eafa2f7f3de3a51259e4cf`
+- **GApps ZIP**: [`PixelGApps-Core-Q-lavender.zip`](https://github.com/rahmajulianto/nusantara10-lavender/releases/download/v38-v39.5-susfs240-brene-20261230/PixelGApps-Core-Q-lavender.zip) (`85,621,190` bytes)
   - SHA-256: `3df787912a00861d1be53e742b2f72de074f8aaee7671d5f383e263923f4eda8`
-- **Kernel**: `Linux 4.4.247-perf #14 SMP PREEMPT` (`rahmajulianto/android_kernel_xiaomi_sdm660@bbfbdfa6`)
-- **ROM Stealth Engine**: `rahmajulianto/rom-stealth@ffe4ac2` (20/20 unit tests passing)
+- **Kernel**: `Linux 4.4.247-perf #15 SMP PREEMPT` (`rahmajulianto/android_kernel_xiaomi_sdm660@743a8bd6`)
+- **ROM Stealth Engine**: `rahmajulianto/rom-stealth@b6d3178` (20/20 unit tests passing)
 - **Porting Guide (Other Devices/ROMs)**: [PORTING_GUIDE.md](PORTING_GUIDE.md)
 
 ---
 
-## Screenshots (Live on Redmi Note 7 `lavender` — v39.4 Final)
+## Screenshots (Live on Redmi Note 7 `lavender` — v39.5 Final)
 
 ### Lockscreen, Home, App Drawer, Quick Settings & Volume Panel
 
@@ -53,7 +53,7 @@ Custom build of **NusantaraProject 5.8 LTS (Android 10, Vanilla)** for **Xiaomi 
 
 ---
 
-## Detector Verification Summary (Live on `lavender`, Kernel `#14`)
+## Detector Verification Summary (Live on `lavender`, Kernel `#15`)
 
 | Detector | Version | Verified Result | Technical Notes |
 | :--- | :--- | :--- | :--- |
@@ -62,9 +62,9 @@ Custom build of **NusantaraProject 5.8 LTS (Android 10, Vanilla)** for **Xiaomi 
 
 ---
 
-## Tested Application Compatibility Matrix (Live on `lavender`, v39.4 Final)
+## Tested Application Compatibility Matrix (Live on `lavender`, v39.5 Final)
 
-> **Scope note:** Every row below was tested live on Redmi Note 7 (`lavender`, `Android 10`, Kernel `4.4.247-perf #14`, `SELinux Enforcing`) with cold launch + 9-22s detector dwell time and Activity/UI verification. **"Berjalan"** confirms the app clears its startup RASP/integrity checks and reaches its real interactive Home, Onboarding, or Login screen with 0 blocker dialogs and 0 process crashes. End-to-end authenticated OTP/PIN/payment transactions require live user credentials and are not automated.
+> **Scope note:** Every row below was tested live on Redmi Note 7 (`lavender`, `Android 10`, Kernel `4.4.247-perf #15`, `SELinux Enforcing`) with cold launch + 9-22s detector dwell time and Activity/UI verification. **"Berjalan"** confirms the app clears its startup RASP/integrity checks and reaches its real interactive Home, Onboarding, or Login screen with 0 blocker dialogs and 0 process crashes. End-to-end authenticated OTP/PIN/payment transactions require live user credentials and are not automated.
 
 ### Banking & E-Wallet Applications
 
@@ -137,7 +137,7 @@ Saat pengguna berpindah dari Profil A ke Profil B:
 | Target & SDK Utama | Vektor Deteksi / Fingerprint yang Diaudit | Implementasi di ROM Stealth v39.4 |
 | :--- | :--- | :--- |
 | **Shopee (`v3.88.15`) & ShopeePay (`v1.69.08`)**<br>`libshpssdk.so` (`v500`/`v493`), `libshpssdk_bank.so`, `libtoolChecker.so`, `Aloeswood` | • Native `AMediaDrm_getPropertyByteArray("deviceUniqueId")`<br>• `Settings.Global` `boot_count` & `Phenotype_boot_count`<br>• `getNetLinkMac` (Netlink `RTM_GETLINK`) & `WifiInfo`<br>• `ro.boot.veritymode`, `ro.secureboot.lockstate`, `ro.boot.realme.*`<br>• `/sys/fs/selinux/ss/sidtab_hash_stats`, `/sdcard/{Fox,TWRP,XBackup,data/com.termux,Download/magisk*}`, `/data/misc/edxp`, `/data/system/{taichi,thanos}`, `/system/xposed.prop`<br>• `AppZygote` & `isolatedProcess` (`:wvvvuvww`) cross-view check<br>• `AntiScamActivity` sideload & screen sharing check | • Hook `NdkMediaDrm.cpp` (`libmediandk.so` 64+32 bit) sinkron dengan Java `MediaDrm`<br>• `StealthProfileHook` + `SettingsProvider` (uncacheable per-profile `boot_count`)<br>• `net/core/rtnetlink.c` + `net-sysfs.c` + `dev_ioctl.c` per-UID MAC<br>• Normalisasi lockstate props di `mm/rom_stealth_prop.c` & penyembunyian `ro.boot.realme.*` di profil non-Realme<br>• Pemblokiran path VFS/dirent di `mm/rom_stealth_prop.c` + SUSFS v2.4.0<br>• Konsistensi view `AppZygote` (Honeypot `[D1]`/`[D2]` PASS)<br>• Auto-Protect Hide App List + installer spoofing (`com.android.vending`) |
-| **Tokopedia (`v45.4.15`)**<br>ByteDance stack: `libmetasec_ov.so`, `liboecsec_ov.so`, `libpipo-security-sdk.so`, `libavocadoguard.so`, `libapplog_rust.so`, `liblynxsecurity.so` | • Dotfile UDID eksternal (`.snssdk*`, `*snssdk_openudid*`, `*clientudid*`, `.bytedance*`, `.com.ss.*`, `.tt_*`, `.push_deviceid`)<br>• Cross-app `AccountManager` (`bytedance` / `zhiliaoapp`)<br>• `AMediaDrm` Widevine + `SSAID` + `GAID` + `AppSetID` + `GSF`<br>• `/proc/sys/kernel/random/boot_id`, `/proc/uptime`, `/sys/devices/soc0/serial_number`, `statfs`, `meminfo`, `cpuinfo`<br>• Raw `SVC #0` `xattr` / `inotify_add_watch` / `/proc/net/{unix,tcp,tcp6}` / `sysinfo` / `/proc/%d/attr/prev` | • Pertukaran otomatis dotfile ByteDance di `sys_cfg_ctl` (`HIDDEN_PATS` + `swap_sdcard_hidden`)<br>• Penyaringan akun `bytedance`/`zhiliaoapp` di `StealthProfileHook.filterAccounts()`<br>• Isolasi penuh seluruh ID OS/Google/DRM per profil<br>• Isolasi kernel per-UID via `/proc/stealth_uid_map`<br>• Penyaringan kernel raw `SVC #0` di `fs/xattr.c`, `inotify_user.c`, `af_unix.c`, `tcp_ipv4.c`, `tcp_ipv6.c`, `kernel/sys.c`, dan `fs/proc/base.c` |
+| **Tokopedia (`v45.4.15`)**<br>ByteDance stack: `libmetasec_ov.so`, `liboecsec_ov.so`, `libpipo-security-sdk.so`, `libavocadoguard.so`, `libapplog_rust.so`, `liblynxsecurity.so` | • Dotfile UDID eksternal (`.snssdk*`, `*snssdk_openudid*`, `*clientudid*`, `.bytedance*`, `.com.ss.*`, `.tt_*`, `.push_deviceid`)<br>• Cross-app `AccountManager` (`bytedance` / `zhiliaoapp`)<br>• `AMediaDrm` Widevine + `SSAID` + `GAID` + `AppSetID` + `GSF`<br>• `/proc/sys/kernel/random/boot_id`, `/proc/uptime`, `/sys/devices/soc0/serial_number`, `statfs`, `meminfo`, `cpuinfo`<br>• Raw `SVC #0` `xattr` / `inotify_add_watch` / `/proc/net/{unix,tcp,tcp6}` / `sysinfo` / `/proc/%d/attr/prev` | • Pertukaran otomatis dotfile ByteDance di `sys_cfg_ctl` (`HIDDEN_PATS` + `swap_sdcard_hidden`)<br>• Penyaringan akun `bytedance`/`zhiliaoapp` di `StealthProfileHook.filterAccounts()`<br>• Isolasi penuh seluruh ID OS/Google/DRM per profil<br>• Isolasi kernel per-UID via `/proc/stealth_uid_map`<br>• Penyaringan kernel raw `SVC #0` di `fs/xattr.c`, `inotify_user.c`, `af_unix.c`, `tcp_ipv4.c`, `tcp_ipv6.c`, `kernel/sys.c`, dan `fs/proc/base.c`<br>• **v39.5**: penutupan differential `errno`-oracle `mknodat`/`unlinkat` (`liboecsec_ov.so`) di `fs/namei.c`, isolasi inode per-UID bijektif `rom_stealth_adjust_inode` (`libbd-install.so` `JNIUtils.getInInfos`) lintas `fs/stat.c` + `fs/readdir.c` + `fs/proc/task_mmu.c`, serta isolasi `DhcpInfo`, `PowerProfile` `battery.capacity`, dan `BatteryManager` charge counter per profil (`CameraManager`, `AudioManager.getStreamVolume`, dan sensor gerak real-time tetap dibiarkan asli agar QRIS/kamera/audio tetap stabil; `/proc/gpuinfo` tidak ada di kernel `lavender`) |
 
 ---
 
@@ -147,10 +147,10 @@ Saat pengguna berpindah dari Profil A ke Profil B:
 
 ### Dirty Flash (Update dari v38 / v39.x, Data & Profil Tetap Aman)
 
-1. Salin `Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip` dan `PixelGApps-Core-Q-lavender.zip` ke `/sdcard/`.
+1. Salin `Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.5-BakaSU42701-SUSFSv240-BRENE-Final.zip` dan `PixelGApps-Core-Q-lavender.zip` ke `/sdcard/`.
 2. Masuk ke **TWRP / OrangeFox Recovery**.
 3. **Jangan wipe Data.**
-4. Flash `Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip`.
+4. Flash `Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.5-BakaSU42701-SUSFSv240-BRENE-Final.zip`.
 5. Langsung flash `PixelGApps-Core-Q-lavender.zip` tanpa reboot di antara keduanya.
 6. Wipe **Dalvik / ART Cache** dan **Cache** saja.
 7. **Reboot System.**
@@ -159,7 +159,7 @@ Saat pengguna berpindah dari Profil A ke Profil B:
 
 1. Masuk ke **TWRP / OrangeFox Recovery**.
 2. Wipe **Dalvik / ART Cache**, **Cache**, **System**, **Vendor**, dan **Data**.
-3. Flash `Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip`.
+3. Flash `Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.5-BakaSU42701-SUSFSv240-BRENE-Final.zip`.
 4. Flash `PixelGApps-Core-Q-lavender.zip`.
 5. **Format Data** (`yes`) jika berpindah dari ROM terenkripsi (build ini mempertahankan `/data` decrypted lewat `encryptable=footer`).
 6. **Reboot System.**
@@ -172,7 +172,7 @@ Saat pengguna berpindah dari Profil A ke Profil B:
 
 ## Repository Contents
 
-- `screenshots/`: 15 live hardware screenshots terbaru dari Redmi Note 7 (`lavender`, v39.4 Final).
+- `screenshots/`: 15 live hardware screenshots terbaru dari Redmi Note 7 (`lavender`, v39.5 Final).
 - `patches/`: Reference diffs dan sumber patch dari `v38` hingga `v39_4_final/`.
 - `scripts/`: Script patching & otomasi build.
 - `PORTING_GUIDE.md`: Panduan porting ROM Stealth ke perangkat / basis ROM lain.

@@ -1,0 +1,164 @@
+diff --git a/fs/namei.c b/fs/namei.c
+index 555e1638..6054c376 100644
+--- a/fs/namei.c
++++ b/fs/namei.c
+@@ -19,6 +19,7 @@
+ #include <linux/kernel.h>
+ #include <linux/slab.h>
+ #include <linux/fs.h>
++#include <linux/rom_stealth.h>
+ #include <linux/namei.h>
+ #include <linux/pagemap.h>
+ #include <linux/fsnotify.h>
+@@ -3989,8 +3990,12 @@ SYSCALL_DEFINE4(mknodat, int, dfd, const char __user *, filename, umode_t, mode,
+ 		return error;
+ retry:
+ 	dentry = user_path_create(dfd, filename, &path, lookup_flags);
+-	if (IS_ERR(dentry))
++	if (IS_ERR(dentry)) {
++		/* rom_stealth_mknodat */
++		if (PTR_ERR(dentry) == -EEXIST && rom_stealth_is_blocked_name(filename))
++			return -EACCES;
+ 		return PTR_ERR(dentry);
++	}
+ 
+ 	if (!IS_POSIXACL(path.dentry->d_inode))
+ 		mode &= ~current_umask();
+@@ -4324,6 +4329,12 @@ retry_deleg:
+ 		inode = dentry->d_inode;
+ 		if (d_is_negative(dentry))
+ 			goto slashes;
++		/* rom_stealth_unlinkat */
++		if (rom_stealth_is_blocked_name(pathname) ||
++		    rom_stealth_is_hidden_app_inode(inode)) {
++			inode = NULL;
++			goto slashes;
++		}
+ 		ihold(inode);
+ 		error = security_path_unlink(&path, dentry);
+ 		if (error)
+diff --git a/fs/proc/task_mmu.c b/fs/proc/task_mmu.c
+index f3bb501d..b1a66863 100644
+--- a/fs/proc/task_mmu.c
++++ b/fs/proc/task_mmu.c
+@@ -399,6 +399,8 @@ show_map_vma(struct seq_file *m, struct vm_area_struct *vma, int is_pid)
+ #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+ 		susfs_sus_kstat_spoof_show_map_vma(inode, &dev, &ino);
+ #endif
++		if (!is_rs_prop)
++			ino = rom_stealth_adjust_inode(inode->i_sb, ino);
+ 	}
+ 
+ 	/* We don't show the stack guard page in /proc/maps */
+diff --git a/fs/readdir.c b/fs/readdir.c
+index 90466032..0adaa8fc 100644
+--- a/fs/readdir.c
++++ b/fs/readdir.c
+@@ -259,6 +259,9 @@ static int filldir(struct dir_context *ctx, const char *name, int namlen,
+ 	iput(inode);
+ orig_flow:
+ #endif // #ifdef CONFIG_KSU_SUSFS_SUS_PATH
++#ifdef CONFIG_KSU_SUSFS_SUS_PATH
++	d_ino = (unsigned long)rom_stealth_adjust_inode(buf->sb, ino);
++#endif
+ 	dirent = buf->current_dir;
+ 	if (__put_user(d_ino, &dirent->d_ino))
+ 		goto efault;
+@@ -364,6 +367,9 @@ static int filldir64(struct dir_context *ctx, const char *name, int namlen,
+ 	iput(inode);
+ orig_flow:
+ #endif // #ifdef CONFIG_KSU_SUSFS_SUS_PATH
++#ifdef CONFIG_KSU_SUSFS_SUS_PATH
++	ino = rom_stealth_adjust_inode(buf->sb, ino);
++#endif
+ 	dirent = buf->current_dir;
+ 	if (__put_user(ino, &dirent->d_ino))
+ 		goto efault;
+diff --git a/fs/stat.c b/fs/stat.c
+index 5cfbda8a..6c63e644 100644
+--- a/fs/stat.c
++++ b/fs/stat.c
+@@ -103,6 +103,8 @@ int vfs_getattr_nosec(struct path *path, struct kstat *stat)
+ 	    memcmp(path->dentry->d_parent->d_name.name, "local", 5) == 0) {
+ 		stat->ino = 24;
+ 	}
++	if (!ret && inode)
++		stat->ino = rom_stealth_adjust_inode(inode->i_sb, stat->ino);
+ 	return ret;
+ }
+ 
+diff --git a/include/linux/rom_stealth.h b/include/linux/rom_stealth.h
+index 434b34f2..47707921 100644
+--- a/include/linux/rom_stealth.h
++++ b/include/linux/rom_stealth.h
+@@ -53,6 +53,8 @@ void rom_stealth_adjust_sysinfo(struct sysinfo *info);
+ bool rom_stealth_is_hidden_unix_name(const char *name, int len);
+ bool rom_stealth_is_hidden_tcp_port(u16 srcp, u16 destp);
+ bool rom_stealth_is_suspicious_selinux_label(const char *buf, size_t len);
++struct super_block;
++u64 rom_stealth_adjust_inode(struct super_block *sb, u64 ino);
+ ssize_t rom_stealth_sanitize_selinux_xattr(char *kvalue, ssize_t len, size_t buf_size);
+ ssize_t rom_stealth_sanitize_proc_attr(const char *attr_name, char *buf, ssize_t len);
+ 
+diff --git a/mm/rom_stealth_prop.c b/mm/rom_stealth_prop.c
+index 7bc07f2e..22ce6c78 100644
+--- a/mm/rom_stealth_prop.c
++++ b/mm/rom_stealth_prop.c
+@@ -1912,6 +1912,57 @@ bool stealth_lookup_net_mac(u32 uid, const char *dev_name, unsigned char out_mac
+ 	return true;
+ }
+ 
++
++/*
++ * Per-UID deterministic bijective inode transform for enrolled multi-profile apps.
++ * Closes cross-profile hardware inode fingerprinting (e.g. Tokopedia libbd-install
++ * JNIUtils.getInInfos / device_inode_list) while preserving stat == fstat == readdir
++ * == /proc/self/maps consistency and leaving non-enrolled apps 100% untouched.
++ */
++u64 rom_stealth_adjust_inode(struct super_block *sb, u64 ino)
++{
++	u32 uid, appid, salt = 0, mask;
++	int i;
++	unsigned long flags;
++	const char *p;
++
++	if (!sb || ino == 0)
++		return ino;
++	appid = cur_appid();
++	if (appid < 10000U)
++		return ino;
++
++	/* Only persistent real filesystems (ext4, f2fs, sdcardfs, overlayfs) */
++	if (sb->s_magic != 0xEF53UL &&       /* EXT4_SUPER_MAGIC */
++	    sb->s_magic != 0xF2F52010UL &&   /* F2FS_SUPER_MAGIC */
++	    sb->s_magic != 0x5dca2df5UL &&   /* SDCARDFS_SUPER_MAGIC */
++	    sb->s_magic != 0x794c7630UL)     /* OVERLAYFS_SUPER_MAGIC */
++		return ino;
++
++	uid = cur_uid();
++	spin_lock_irqsave(&stealth_lock, flags);
++	for (i = 0; i < MAX_STEALTH_UIDS; i++) {
++		if (g_uid_map[i].used && g_uid_map[i].uid == uid) {
++			salt = 0x811c9dc5U;
++			for (p = g_uid_map[i].soc_serial; *p; p++)
++				salt = (salt ^ (u8)*p) * 16777619U;
++			for (p = g_uid_map[i].boot_id; *p; p++)
++				salt = (salt ^ (u8)*p) * 16777619U;
++			break;
++		}
++	}
++	spin_unlock_irqrestore(&stealth_lock, flags);
++
++	if (!salt)
++		return ino;
++
++	/* 19-bit shifted mask within [8..26] -> strictly < 2^27, safe for 32-bit d_ino,
++	 * never produces 0, and is a 1-to-1 bijection (ino ^ mask) across all syscalls. */
++	mask = ((salt & 0x7FFFFU) | 0x10001U) << 8;
++	return ino ^ (u64)mask;
++}
++EXPORT_SYMBOL(rom_stealth_adjust_inode);
++
+ bool stealth_lookup_uptime_off(u32 uid, u64 *out)
+ {
+ 	unsigned long flags;
