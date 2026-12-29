@@ -15,6 +15,7 @@ Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release
   - `BRImo` (`id.co.bri.brimo`) and `Livin' by Mandiri` (`id.bmri.livin`) pass Promon SHIELD / DexGuard and reach welcome/login UI cleanly (`0` crashes).
   - `GoPay`, `Play Store`, `StealthLocation`, and `StealthProfiles` run cleanly with `0` `SIGSEGV`.
 - **Full Patch Export**: [`patches/v39_2_alwaysstrong_final/`](patches/v39_2_alwaysstrong_final/) + [`scripts/repack_v38_full_native.sh`](scripts/repack_v38_full_native.sh).
+- **Porting ke ROM & HP Lain**: ikuti panduan langkah demi langkah lengkap di [`rom-stealth/docs/PORTING_OTHER_ROM.md`](https://github.com/rahmajulianto/rom-stealth/blob/main/docs/PORTING_OTHER_ROM.md) (mencakup kernel Non-GKI `4.4`-`5.4` + `JackA1ltman/NonGKI_Kernel_Build_2nd` SUSFS `v2.4.0`/BakaSU, GKI `5.10`-`6.12`, clean Bionic `v39.3`, Native HMA, Native AlwaysStrong, Zero-Real-Location-Leak, dan integrasi Device/Vendor tree).
 
 ### Previous Build (`v38 + ROM Stealth v39 MockFix v2` / 28 Dec 2026)
 
@@ -93,14 +94,14 @@ Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release
 
 ## Installation & Update Guide
 
-### Dirty Flash (Updating from `v35` / `v36` / `v37`, Data & Profiles Preserved)
+### Dirty Flash (Updating to Latest Final `v38 + ROM Stealth v39.3`, Data & Profiles Preserved)
 
 > **Note:** This is a Vanilla build with `addon.d` removed for stealth hygiene. Always re-flash GApps right after dirty-flashing the ROM.
 
-1. Copy `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip` and `NikGapps-core-arm64-10-20260204-signed.zip` to `/sdcard/`.
+1. Copy `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` and `NikGapps-core-arm64-10-20260204-signed.zip` to `/sdcard/`.
 2. Boot into Custom Recovery (OrangeFox / TWRP).
 3. **Do NOT wipe Data.**
-4. Flash `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip`.
+4. Flash `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip`.
 5. Immediately flash `NikGapps-core-arm64-10-20260204-signed.zip` (without rebooting in between).
 6. *(Optional, recommended for stealth)* Remove GApps leftovers in Recovery Terminal:
    ```sh
@@ -114,9 +115,9 @@ Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release
 
 1. Boot into Custom Recovery (OrangeFox / TWRP).
 2. Wipe **Dalvik / ART Cache**, **Cache**, **System**, **Vendor**, and **Data**.
-3. Flash `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip`.
+3. Flash `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip`.
 4. Flash `NikGapps-core-arm64-10-20260204-signed.zip`.
-5. Format Data (`yes`) if migrating from a differently encrypted ROM.
+5. Format Data (`yes`) if migrating from an encrypted ROM (this build keeps `/data` decrypted by default via `encryptable=footer`).
 6. Reboot System.
 
 ### Recommended `StealthProfiles` Settings
