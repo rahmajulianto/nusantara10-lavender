@@ -5,14 +5,14 @@ Android 10 (API 29) | Kernel Linux 4.4.247-perf (BakaSU + ROM Stealth) | SELinux
 ========================================================================
 v38 + ROM Stealth v39.3 + AlwaysStrong + BakaSU/SUSFS v1.5.5 Final (2026-12-29)
 ========================================================================
-ZIP: Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip (935 MB / 980,048,877 B)
-SHA-256: 1132bf8467fa2c118dfd6b5fcef53590bce041008e2c63a85560fe247c379914
+ZIP: Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip (935 MB / 980,065,445 B)
+SHA-256: e0db87c576cc1793629f66ccc41a593062fde089d1127e939dba3d1e85ee5858
 Boot Image: boot_bakasu_susfs_v5.img (SHA-256: 48c27bf81e10ed7a963eba0d70cf3fae42e7ff903501e5ae69a7f9627cdcbc81)
 Kernel: Linux 4.4.247-perf #10 SMP PREEMPT Tue Dec 29 09:46:30 UTC 2026 (BakaSU + SUSFS v1.5.5)
 
 Added / Fixed:
-- ShopeePay Login Fix (error: 90309999 / action_type: 2) - Zero-Inline-Hook
-  Native Prop Sync (bionic + libandroid_runtime + StealthProfileHook):
+- ShopeePay Login Fix (error: 90309999 / action_type: 2) + Full Native
+  Identity Closure (bionic + libandroid_runtime + StealthProfileHook + sys_cfg_ctl):
   - Removed System.loadLibrary("android_prop_compat") from StealthProfileHook
     (both spoofed DEEP_NATIVE and isolatedProcess paths), eliminating ARM64
     inline .text patching on 10 libc.so functions and linker64 solist vs
@@ -20,11 +20,20 @@ Added / Fixed:
   - Moved isolatedProcess kernel prctl(0x53544C54) config reader into
     libandroid_runtime.so (SystemProperties.readStealthKernelConf()).
   - Routed DEEP_NATIVE spoofed props cleanly via Bionic
-    __bionic_set_process_prop_overrides() (bumped kAsMaxProps 64 -> 256,
-    key[96], PROP_VALUE_MAX-safe return length) alongside kernel
-    /dev/__properties__/* trie patching, while keeping ro.board.platform
-    intact in native lookup so libhardware/gralloc.sdm660.so/Adreno
-    RenderThread never fails on cross-SoC spoofed profiles.
+    __bionic_set_process_prop_overrides() (kAsMaxProps 64 -> 256, key[96],
+    upsert semantics so AlwaysStrong RKP Manufacturer never wipes per-profile
+    overrides, PROP_VALUE_MAX-safe return length, __system_property_foreach
+    wrapper) alongside kernel /dev/__properties__/* trie patching.
+  - Full ro.board.platform spoofing for all app native code & child getprop
+    (via prctl(0x53544C53) fallback), while AsIsGraphicsHalCaller() in
+    bionic/libc/bionic/system_property_api.cpp (prctl(PR_GET_NAME) + weak
+    __loader_dladdr) keeps RenderThread/hwui/vendor/libhardware/gralloc/Adreno
+    safely opening gralloc.sdm660.so without EGL_NOT_INITIALIZED crash.
+  - Closed 4 additional host hardware leaks across both spoofed and default
+    isolated profiles: ro.ril.miui.imei0/1 (real hardware IMEIs in radio_prop),
+    ro.boot.cpuid (real SoC CPUID in exported2_default_prop),
+    ro.odm.build.version.incremental/ro.odm.build.id/ro.bootimage.build.*
+    (eng.androi.* build strings), and ro.boot.bootreason (reboot,adb -> cold).
 - Native AlwaysStrong Engine (AlwaysStrongEngine.java + KeyStore.java +
   native Settings MD3 Christmas UI + RKP Manufacturer Auto-Match):
   full zero-Zygisk Play Integrity (PIF + Keybox attestation chain forger)

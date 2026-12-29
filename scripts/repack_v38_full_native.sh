@@ -43,6 +43,8 @@ updates = [
      "/system/priv-app/StealthProfiles", "StealthProfiles.apk", "u:object_r:system_file:s0"),
     (f"{nad}/out/soong/.intermediates/system/core/init/init_second_stage/android_arm64_armv8-a_core/init",
      "/system/bin", "init", "u:object_r:init_exec:s0"),
+    (f"{prod}/bin/sys_cfg_ctl",
+     "/system/bin", "sys_cfg_ctl", "u:object_r:system_file:s0"),
 ]
 
 # Add all arm64 & arm boot*/apex* files and oat/arm64/services.*
