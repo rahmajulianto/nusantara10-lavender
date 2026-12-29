@@ -32,6 +32,8 @@ updates = [
     (f"{prod}/priv-app/SettingsProvider/oat/arm64/SettingsProvider.odex", "/system/priv-app/SettingsProvider/oat/arm64", "SettingsProvider.odex", "u:object_r:system_file:s0"),
     (f"{prod}/priv-app/SettingsProvider/oat/arm64/SettingsProvider.vdex", "/system/priv-app/SettingsProvider/oat/arm64", "SettingsProvider.vdex", "u:object_r:system_file:s0"),
     ("/serverhive4/labubuwashere/v38_repack/Settings_patched_native.apk", "/system/product/priv-app/Settings", "Settings.apk", "u:object_r:system_file:s0"),
+    (f"{prod}/product/overlay/NadClearSystem/NadClearSystemOverlay.apk", "/system/product/overlay/NadClearSystem", "NadClearSystemOverlay.apk", "u:object_r:system_file:s0"),
+    ("/serverhive4/labubuwashere/v38_repack/Changelog_v392.txt", "/system/etc", "Changelog.txt", "u:object_r:system_file:s0"),
     (f"{prod}/bin/sys_cfg_sync", "/system/bin", "sys_cfg_sync", "u:object_r:sys_cfg_sync_exec:s0"),
     (f"{nad}/external/stealth_native/sys_fs_ctl", "/system/bin", "sys_fs_ctl", "u:object_r:system_file:s0"),
 ]
