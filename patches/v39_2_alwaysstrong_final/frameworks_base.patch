@@ -2156,7 +2156,7 @@ index 73b7db56..3bbae6d6 100644
              return error;
          } catch (RemoteException e) {
 diff --git a/location/java/android/location/Location.java b/location/java/android/location/Location.java
-index c589c093..dba7e19e 100644
+index c589c093..fff1791e 100644
 --- a/location/java/android/location/Location.java
 +++ b/location/java/android/location/Location.java
 @@ -1082,7 +1082,7 @@ public class Location implements Parcelable {
@@ -2173,8 +2173,8 @@ index c589c093..dba7e19e 100644
              l.mBearingAccuracyDegrees = in.readFloat();
              l.mExtras = Bundle.setDefusable(in.readBundle(), true);
 +            /* rom_stealth_parcel_mock_clean */
-+            if (android.app.StealthProfileHook.shouldHideMockLocation()) {
-+                l.setIsFromMockProvider(false);
++            if (android.app.StealthProfileHook.shouldStripMockFlagsInApp()) {
++                l.mFieldsMask &= ~HAS_MOCK_PROVIDER_MASK;
 +                l.mExtras = android.app.StealthProfileHook.sanitizeLocationExtras(l.mExtras);
 +            }
 +            long rsOffNs = android.app.StealthProfileHook.getUptimeOffsetNanos();
@@ -2192,12 +2192,22 @@ index c589c093..dba7e19e 100644
              return l;
          }
  
-@@ -1242,6 +1259,10 @@ public class Location implements Parcelable {
+@@ -1231,6 +1248,9 @@ public class Location implements Parcelable {
+      * @return true if this Location came from a mock provider, false otherwise
+      */
+     public boolean isFromMockProvider() {
++        if (android.app.StealthProfileHook.shouldExposeMockFlagToCaller()) {
++            return (mFieldsMask & HAS_MOCK_PROVIDER_MASK) != 0;
++        }
+         return false;
+     }
+ 
+@@ -1242,6 +1262,10 @@ public class Location implements Parcelable {
       */
      @SystemApi
      public void setIsFromMockProvider(boolean isFromMockProvider) {
 +        /* rom_stealth_clear_mock_set */
-+        if (isFromMockProvider && android.app.StealthProfileHook.shouldHideMockLocation()) {
++        if (isFromMockProvider && android.app.StealthProfileHook.shouldStripMockFlagsInApp()) {
 +            isFromMockProvider = false;
 +        }
          if (isFromMockProvider) {
@@ -7163,10 +7173,44 @@ index 194c90e1..402ec0f1 100644
  
      @Override
 diff --git a/services/core/java/com/android/server/LocationManagerService.java b/services/core/java/com/android/server/LocationManagerService.java
-index 90e46703..8bc66c59 100644
+index 90e46703..8c4ba8bc 100644
 --- a/services/core/java/com/android/server/LocationManagerService.java
 +++ b/services/core/java/com/android/server/LocationManagerService.java
-@@ -2005,11 +2005,15 @@ public class LocationManagerService extends ILocationManager.Stub {
+@@ -312,6 +312,13 @@ public class LocationManagerService extends ILocationManager.Stub {
+         mBlacklist.init();
+         mGeofenceManager = new GeofenceManager(mContext, mBlacklist);
+ 
++        // reset stealth mock active state on boot until StealthLocation activates it
++        sStealthMockActive = false;
++        mStealthMockActive = false;
++        try {
++            Settings.Global.putInt(mContext.getContentResolver(), "rom_stealth_loc_active", 0);
++        } catch (Throwable ignored) {}
++
+         // prepare providers
+         initializeProvidersLocked();
+ 
+@@ -1125,6 +1132,9 @@ public class LocationManagerService extends ILocationManager.Stub {
+             // move calls coming from below LMS onto a different thread to avoid deadlock
+             mHandler.post(() -> {
+                 synchronized (mLock) {
++                    if (mStealthMockActive) {
++                        return;
++                    }
+                     LocationProvider gpsProvider = getLocationProviderLocked(GPS_PROVIDER);
+                     if (gpsProvider == null || !gpsProvider.isUseableLocked()) {
+                         Slog.w(TAG, "reportLocationBatch() called without user permission");
+@@ -1230,7 +1240,8 @@ public class LocationManagerService extends ILocationManager.Stub {
+             // update deprecated provider allowed settings for backwards compatibility, and do this
+             // even if there is no change in overall useability state. this may result in trying to
+             // overwrite the same value, but Settings handles deduping this.
+-            if (mIsManagedBySettings) {
++            if (mIsManagedBySettings
++                    || (isMock() && (GPS_PROVIDER.equals(mName) || NETWORK_PROVIDER.equals(mName)))) {
+                 // a "-" change derived from the allowed setting should not be overwritten, but a
+                 // "+" change should be corrected if necessary
+                 if (useableIgnoringAllowed && !isAllowedChanged) {
+@@ -2005,11 +2016,15 @@ public class LocationManagerService extends ILocationManager.Stub {
      public List<String> getAllProviders() {
          synchronized (mLock) {
              ArrayList<String> providers = new ArrayList<>(mProviders.size());
@@ -7182,7 +7226,7 @@ index 90e46703..8bc66c59 100644
                  providers.add(name);
              }
              return providers;
-@@ -2705,7 +2709,9 @@ public class LocationManagerService extends ILocationManager.Stub {
+@@ -2705,7 +2720,9 @@ public class LocationManagerService extends ILocationManager.Stub {
                  }
  
                  Location location;
@@ -7193,26 +7237,112 @@ index 90e46703..8bc66c59 100644
                      // Make sure that an app with coarse permissions can't get frequent location
                      // updates by calling LocationManager.getLastKnownLocation repeatedly.
                      location = mLastLocationCoarseInterval.get(name);
-@@ -3287,6 +3293,10 @@ public class LocationManagerService extends ILocationManager.Stub {
+@@ -2746,7 +2763,9 @@ public class LocationManagerService extends ILocationManager.Stub {
+                         if (D) {
+                             Log.d(TAG, "not returning last loc for no op app: " + packageName);
+                         }
+-                        lastLocation =  null;
++                        lastLocation = null;
++                    } else {
++                        lastLocation = prepareDeliveredLocation(lastLocation, packageName);
+                     }
+                 }
+                 return lastLocation;
+@@ -3287,6 +3306,11 @@ public class LocationManagerService extends ILocationManager.Stub {
          if (!mProviders.contains(provider)) {
              return;
          }
-+        if (mStealthMockActive && mStealthMockLocation != null && !provider.isMock()) {
++        if (mStealthMockActive && mStealthMockLocation != null
++                && !provider.isMock() && !provider.isPassiveLocked()) {
 +            // Suppress real GNSS/Network/Fused fixes while Stealth GPS mock is active to prevent snapback
 +            return;
 +        }
          if (!location.isComplete()) {
              Log.w(TAG, "Dropping incomplete location: " + location);
              return;
-@@ -3512,7 +3522,124 @@ public class LocationManagerService extends ILocationManager.Stub {
+@@ -3398,7 +3422,9 @@ public class LocationManagerService extends ILocationManager.Stub {
+                         }
+                         continue;
+                     }
+-                    if (!receiver.callLocationChangedLocked(notifyLocation)) {
++                    Location deliverLoc = prepareDeliveredLocation(
++                            notifyLocation, receiver.mCallerIdentity.mPackageName);
++                    if (!receiver.callLocationChangedLocked(deliverLoc)) {
+                         Slog.w(TAG, "RemoteException calling onLocationChanged on "
+                                 + receiver);
+                         receiverDead = true;
+@@ -3512,7 +3538,194 @@ public class LocationManagerService extends ILocationManager.Stub {
  
      // Mock Providers
  
 +    private static final String STEALTH_MOCK_PKG = "com.nusantara.stealthlocation";
++    private static volatile boolean sStealthMockActive = false;
 +    private volatile boolean mStealthMockActive = false;
 +    private volatile Location mStealthMockLocation = null;
 +    private volatile long mStealthLastUpdateMs = 0L;
 +    private volatile boolean mStealthKeepaliveScheduled = false;
++
++    public static boolean isStealthMockActiveInternal() {
++        return sStealthMockActive;
++    }
++
++    private void setStealthMockActiveLocked(boolean active) {
++        final boolean changed = (mStealthMockActive != active) || (sStealthMockActive != active);
++        mStealthMockActive = active;
++        sStealthMockActive = active;
++        if (changed && mContext != null) {
++            final long ident = Binder.clearCallingIdentity();
++            try {
++                Settings.Global.putInt(mContext.getContentResolver(),
++                        "rom_stealth_loc_active", active ? 1 : 0);
++            } catch (Throwable ignored) {
++            } finally {
++                Binder.restoreCallingIdentity(ident);
++            }
++        }
++    }
++
++    private static boolean isGmsLocationPackage(String pkg) {
++        return "com.google.android.gms".equals(pkg);
++    }
++
++    private static void attachStealthNoGpsExtra(Location loc) {
++        if (loc == null) return;
++        Location noGps = new Location(LocationManager.NETWORK_PROVIDER);
++        noGps.setLatitude(loc.getLatitude());
++        noGps.setLongitude(loc.getLongitude());
++        noGps.setAccuracy(Math.max(loc.getAccuracy(), 15.0f));
++        noGps.setTime(loc.getTime());
++        noGps.setElapsedRealtimeNanos(loc.getElapsedRealtimeNanos());
++        noGps.setIsFromMockProvider(false);
++        loc.setExtraLocation(Location.EXTRA_NO_GPS_LOCATION, noGps);
++    }
++
++    private Location prepareDeliveredLocation(Location loc, String targetPackage) {
++        if (loc == null) return null;
++        Location copy = new Location(loc);
++        if (isGmsLocationPackage(targetPackage)) {
++            if (mStealthMockActive) {
++                copy.setIsFromMockProvider(true);
++            }
++        } else {
++            copy.setIsFromMockProvider(false);
++            Bundle extras = copy.getExtras();
++            if (extras != null && (extras.containsKey("mockLocation")
++                    || extras.containsKey("isMock")
++                    || extras.containsKey("isFromMockProvider")
++                    || extras.containsKey("mock"))) {
++                Bundle cleanExtras = new Bundle(extras);
++                cleanExtras.remove("mockLocation");
++                cleanExtras.remove("isMock");
++                cleanExtras.remove("isFromMockProvider");
++                cleanExtras.remove("mock");
++                copy.setExtras(cleanExtras);
++            }
++        }
++        return copy;
++    }
++
 +    private final Runnable mStealthKeepaliveRunnable = new Runnable() {
 +        @Override
 +        public void run() {
@@ -7233,11 +7363,17 @@ index 90e46703..8bc66c59 100644
 +                        for (String pName : provs) {
 +                            Location fresh = buildFreshStealthMockCopy(pName);
 +                            if (fresh == null) continue;
-+                            mLastLocation.put(pName, fresh);
-+                            mLastLocationCoarseInterval.put(pName, fresh);
++                            mLastLocation.put(pName, new Location(fresh));
++                            mLastLocationCoarseInterval.put(pName, new Location(fresh));
++                            if (LocationManager.GPS_PROVIDER.equals(pName)) {
++                                mLastLocation.put(PASSIVE_PROVIDER, new Location(fresh));
++                                mLastLocationCoarseInterval.put(PASSIVE_PROVIDER, new Location(fresh));
++                            }
 +                            LocationProvider lp = getLocationProviderLocked(pName);
 +                            if (lp != null && lp.isMock()) {
-+                                ((MockLocationProvider) lp).setLocationLocked(fresh);
++                                Location mockPush = new Location(fresh);
++                                mockPush.setIsFromMockProvider(true);
++                                ((MockLocationProvider) lp).setLocationLocked(mockPush);
 +                            }
 +                        }
 +                    } catch (Throwable ignored) {
@@ -7318,6 +7454,7 @@ index 90e46703..8bc66c59 100644
 +        }
 +        copy.setTime(System.currentTimeMillis());
 +        copy.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
++        attachStealthNoGpsExtra(copy);
 +        copy.setIsFromMockProvider(false);
 +        return copy;
 +    }
@@ -7329,7 +7466,7 @@ index 90e46703..8bc66c59 100644
          return mAppOps.checkOp(AppOpsManager.OP_MOCK_LOCATION, Binder.getCallingUid(),
                  opPackageName) == AppOpsManager.MODE_ALLOWED;
      }
-@@ -3578,6 +3705,21 @@ public class LocationManagerService extends ILocationManager.Stub {
+@@ -3578,6 +3791,21 @@ public class LocationManagerService extends ILocationManager.Stub {
                  if (realProvider != null) {
                      addProviderLocked(realProvider);
                  }
@@ -7342,7 +7479,7 @@ index 90e46703..8bc66c59 100644
 +                        }
 +                    }
 +                    if (!anyMockLeft) {
-+                        mStealthMockActive = false;
++                        setStealthMockActiveLocked(false);
 +                        mStealthMockLocation = null;
 +                        mStealthKeepaliveScheduled = false;
 +                        mHandler.removeCallbacks(mStealthKeepaliveRunnable);
@@ -7351,12 +7488,16 @@ index 90e46703..8bc66c59 100644
              } finally {
                  Binder.restoreCallingIdentity(identity);
              }
-@@ -3605,6 +3747,34 @@ public class LocationManagerService extends ILocationManager.Stub {
+@@ -3605,6 +3833,45 @@ public class LocationManagerService extends ILocationManager.Stub {
                          providerName + "!=" + location.getProvider());
              }
  
 +            if (isTrustedStealthMockCaller(opPackageName)) {
-+                location.setIsFromMockProvider(false);
++                final boolean wasActive = mStealthMockActive;
++                if (!wasActive) {
++                    mLastLocation.clear();
++                    mLastLocationCoarseInterval.clear();
++                }
 +                Location clean = new Location(location);
 +                clean.setIsFromMockProvider(false);
 +                if (clean.getTime() == 0L) clean.setTime(System.currentTimeMillis());
@@ -7368,11 +7509,16 @@ index 90e46703..8bc66c59 100644
 +                    if (!clean.hasSpeedAccuracy()) clean.setSpeedAccuracyMetersPerSecond(0.4f);
 +                    if (!clean.hasBearingAccuracy()) clean.setBearingAccuracyDegrees(9.5f);
 +                }
++                attachStealthNoGpsExtra(clean);
++                location.setTime(clean.getTime());
++                location.setElapsedRealtimeNanos(clean.getElapsedRealtimeNanos());
++                attachStealthNoGpsExtra(location);
++                location.setIsFromMockProvider(true);
 +                if (LocationManager.GPS_PROVIDER.equals(providerName) || mStealthMockLocation == null) {
 +                    mStealthMockLocation = clean;
 +                }
 +                mStealthLastUpdateMs = SystemClock.elapsedRealtime();
-+                mStealthMockActive = true;
++                setStealthMockActiveLocked(true);
 +                if (!mStealthKeepaliveScheduled) {
 +                    mStealthKeepaliveScheduled = true;
 +                    mHandler.removeCallbacks(mStealthKeepaliveRunnable);
@@ -7381,11 +7527,105 @@ index 90e46703..8bc66c59 100644
 +                Location cp = new Location(clean);
 +                cp.setProvider(providerName);
 +                mLastLocation.put(providerName, cp);
-+                mLastLocationCoarseInterval.put(providerName, cp);
++                mLastLocationCoarseInterval.put(providerName, new Location(cp));
++                mLastLocation.put(PASSIVE_PROVIDER, new Location(cp));
++                mLastLocationCoarseInterval.put(PASSIVE_PROVIDER, new Location(cp));
 +            }
              ((MockLocationProvider) testProvider).setLocationLocked(location);
          }
      }
+diff --git a/services/core/java/com/android/server/TelephonyRegistry.java b/services/core/java/com/android/server/TelephonyRegistry.java
+index 01dddf8a..68f374ab 100644
+--- a/services/core/java/com/android/server/TelephonyRegistry.java
++++ b/services/core/java/com/android/server/TelephonyRegistry.java
+@@ -159,6 +159,21 @@ public class TelephonyRegistry extends ITelephonyRegistry.Stub {
+         }
+     }
+ 
++    private static boolean shouldSuppressCellLocationForStealth(Record r) {
++        if (r == null || !LocationManagerService.isStealthMockActiveInternal()) {
++            return false;
++        }
++        String pkg = r.callingPackage;
++        if ("android".equals(pkg)
++                || "com.android.phone".equals(pkg)
++                || "com.android.systemui".equals(pkg)
++                || "com.android.settings".equals(pkg)
++                || "com.android.server.telecom".equals(pkg)) {
++            return false;
++        }
++        return true;
++    }
++
+     private final Context mContext;
+ 
+     // access should be inside synchronized (mRecords) for these two fields
+@@ -719,7 +734,9 @@ public class TelephonyRegistry extends ITelephonyRegistry.Stub {
+                             if (checkCoarseLocationAccess(r, Build.VERSION_CODES.BASE)
+                                     && checkFineLocationAccess(r, Build.VERSION_CODES.Q)) {
+                                 // null will be translated to empty CellLocation object in client.
+-                                r.callback.onCellLocationChanged(mCellLocation[phoneId]);
++                                if (!shouldSuppressCellLocationForStealth(r)) {
++                                    r.callback.onCellLocationChanged(mCellLocation[phoneId]);
++                                }
+                             }
+                         } catch (RemoteException ex) {
+                             remove(r.binder);
+@@ -768,7 +785,9 @@ public class TelephonyRegistry extends ITelephonyRegistry.Stub {
+                                     + mCellInfo.get(phoneId));
+                             if (checkCoarseLocationAccess(r, Build.VERSION_CODES.BASE)
+                                     && checkFineLocationAccess(r, Build.VERSION_CODES.Q)) {
+-                                r.callback.onCellInfoChanged(mCellInfo.get(phoneId));
++                                r.callback.onCellInfoChanged(shouldSuppressCellLocationForStealth(r)
++                                        ? java.util.Collections.emptyList()
++                                        : mCellInfo.get(phoneId));
+                             }
+                         } catch (RemoteException ex) {
+                             remove(r.binder);
+@@ -1274,7 +1293,9 @@ public class TelephonyRegistry extends ITelephonyRegistry.Stub {
+                             if (DBG_LOC) {
+                                 log("notifyCellInfo: mCellInfo=" + cellInfo + " r=" + r);
+                             }
+-                            r.callback.onCellInfoChanged(cellInfo);
++                            r.callback.onCellInfoChanged(shouldSuppressCellLocationForStealth(r)
++                                    ? java.util.Collections.emptyList()
++                                    : cellInfo);
+                         } catch (RemoteException ex) {
+                             mRemoveList.add(r.binder);
+                         }
+@@ -1587,7 +1608,9 @@ public class TelephonyRegistry extends ITelephonyRegistry.Stub {
+                                 log("notifyCellLocation: cellLocation=" + cellLocation
+                                         + " r=" + r);
+                             }
+-                            r.callback.onCellLocationChanged(new Bundle(cellLocation));
++                            if (!shouldSuppressCellLocationForStealth(r)) {
++                                r.callback.onCellLocationChanged(new Bundle(cellLocation));
++                            }
+                         } catch (RemoteException ex) {
+                             mRemoveList.add(r.binder);
+                         }
+@@ -2469,7 +2492,9 @@ public class TelephonyRegistry extends ITelephonyRegistry.Stub {
+                 }
+                 if (checkCoarseLocationAccess(r, Build.VERSION_CODES.BASE)
+                         && checkFineLocationAccess(r, Build.VERSION_CODES.Q)) {
+-                    r.callback.onCellInfoChanged(mCellInfo.get(phoneId));
++                    r.callback.onCellInfoChanged(shouldSuppressCellLocationForStealth(r)
++                            ? java.util.Collections.emptyList()
++                            : mCellInfo.get(phoneId));
+                 }
+             } catch (RemoteException ex) {
+                 mRemoveList.add(r.binder);
+@@ -2523,7 +2548,9 @@ public class TelephonyRegistry extends ITelephonyRegistry.Stub {
+                 if (checkCoarseLocationAccess(r, Build.VERSION_CODES.BASE)
+                         && checkFineLocationAccess(r, Build.VERSION_CODES.Q)) {
+                     // null will be translated to empty CellLocation object in client.
+-                    r.callback.onCellLocationChanged(mCellLocation[phoneId]);
++                    if (!shouldSuppressCellLocationForStealth(r)) {
++                        r.callback.onCellLocationChanged(mCellLocation[phoneId]);
++                    }
+                 }
+             } catch (RemoteException ex) {
+                 mRemoveList.add(r.binder);
 diff --git a/services/core/java/com/android/server/adb/AdbDebuggingManager.java b/services/core/java/com/android/server/adb/AdbDebuggingManager.java
 index 143474bd..e7cf7fc5 100644
 --- a/services/core/java/com/android/server/adb/AdbDebuggingManager.java
@@ -7686,6 +7926,70 @@ index e50b8999..633a5991 100644
          if (isOpRestrictedDueToSuspend(code, packageName, uid)) {
              return AppOpsManager.MODE_IGNORED;
          }
+diff --git a/services/core/java/com/android/server/location/GnssLocationProvider.java b/services/core/java/com/android/server/location/GnssLocationProvider.java
+index 179aa750..d1771e94 100644
+--- a/services/core/java/com/android/server/location/GnssLocationProvider.java
++++ b/services/core/java/com/android/server/location/GnssLocationProvider.java
+@@ -1362,6 +1362,9 @@ public class GnssLocationProvider extends AbstractLocationProvider implements
+     }
+ 
+     private void handleReportLocation(boolean hasLatLong, Location location) {
++        if (com.android.server.LocationManagerService.isStealthMockActiveInternal()) {
++            return;
++        }
+         if (location.hasSpeed()) {
+             mItarSpeedLimitExceeded = location.getSpeed() > ITAR_SPEED_LIMIT_METERS_PER_SECOND;
+         }
+@@ -1490,6 +1493,9 @@ public class GnssLocationProvider extends AbstractLocationProvider implements
+     }
+ 
+     private void handleReportSvStatus(SvStatusInfo info) {
++        if (com.android.server.LocationManagerService.isStealthMockActiveInternal()) {
++            return;
++        }
+         mGnssStatusListenerHelper.onSvStatusChanged(
+                 info.mSvCount,
+                 info.mSvidWithFlags,
+@@ -1561,7 +1567,8 @@ public class GnssLocationProvider extends AbstractLocationProvider implements
+ 
+     @NativeEntryPoint
+     private void reportNmea(long timestamp) {
+-        if (!mItarSpeedLimitExceeded) {
++        if (!mItarSpeedLimitExceeded
++                && !com.android.server.LocationManagerService.isStealthMockActiveInternal()) {
+             int length = native_read_nmea(mNmeaBuffer, mNmeaBuffer.length);
+             String nmea = new String(mNmeaBuffer, 0 /* offset */, length);
+             mGnssStatusListenerHelper.onNmeaReceived(timestamp, nmea);
+@@ -1570,7 +1577,8 @@ public class GnssLocationProvider extends AbstractLocationProvider implements
+ 
+     @NativeEntryPoint
+     private void reportMeasurementData(GnssMeasurementsEvent event) {
+-        if (!mItarSpeedLimitExceeded) {
++        if (!mItarSpeedLimitExceeded
++                && !com.android.server.LocationManagerService.isStealthMockActiveInternal()) {
+             // send to handler to allow native to return quickly
+             mHandler.post(() -> mGnssMeasurementsProvider.onMeasurementsAvailable(event));
+         }
+@@ -1578,7 +1586,8 @@ public class GnssLocationProvider extends AbstractLocationProvider implements
+ 
+     @NativeEntryPoint
+     private void reportNavigationMessage(GnssNavigationMessage event) {
+-        if (!mItarSpeedLimitExceeded) {
++        if (!mItarSpeedLimitExceeded
++                && !com.android.server.LocationManagerService.isStealthMockActiveInternal()) {
+             // send to handler to allow native to return quickly
+             mHandler.post(() -> mGnssNavigationMessageProvider.onNavigationMessageAvailable(event));
+         }
+@@ -1721,6 +1730,9 @@ public class GnssLocationProvider extends AbstractLocationProvider implements
+ 
+     @NativeEntryPoint
+     private void reportLocationBatch(Location[] locationArray) {
++        if (com.android.server.LocationManagerService.isStealthMockActiveInternal()) {
++            return;
++        }
+         List<Location> locations = new ArrayList<>(Arrays.asList(locationArray));
+         if (DEBUG) {
+             Log.d(TAG, "Location batch of size " + locationArray.length + " reported");
 diff --git a/services/core/java/com/android/server/pm/PackageInstallerService.java b/services/core/java/com/android/server/pm/PackageInstallerService.java
 index 51d5b9d9..36ec69a4 100644
 --- a/services/core/java/com/android/server/pm/PackageInstallerService.java
@@ -7967,7 +8271,7 @@ index 2298aa1d..4372547b 100644
                  Binder.restoreCallingIdentity(token);
              }
 diff --git a/telephony/java/android/telephony/TelephonyManager.java b/telephony/java/android/telephony/TelephonyManager.java
-index 65581173..7fd52bfa 100644
+index 65581173..457f1205 100644
 --- a/telephony/java/android/telephony/TelephonyManager.java
 +++ b/telephony/java/android/telephony/TelephonyManager.java
 @@ -1612,6 +1612,10 @@ public class TelephonyManager {
@@ -8013,7 +8317,27 @@ index 65581173..7fd52bfa 100644
          } catch (RemoteException ex) {
              return null;
          } catch (NullPointerException ex) {
-@@ -3903,6 +3916,8 @@ public class TelephonyManager {
+@@ -1908,6 +1921,9 @@ public class TelephonyManager {
+     @Deprecated
+     @RequiresPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+     public CellLocation getCellLocation() {
++        if (android.app.StealthProfileHook.shouldIsolateLocationScans(getOpPackageName())) {
++            return null;
++        }
+         android.util.SeempLog.record(49);
+         try {
+             ITelephony telephony = getITelephony();
+@@ -2007,6 +2023,9 @@ public class TelephonyManager {
+     @Deprecated
+     @RequiresPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+     public List<NeighboringCellInfo> getNeighboringCellInfo() {
++        if (android.app.StealthProfileHook.shouldIsolateLocationScans(getOpPackageName())) {
++            return java.util.Collections.emptyList();
++        }
+         android.util.SeempLog.record(50);
+         try {
+             ITelephony telephony = getITelephony();
+@@ -3903,6 +3922,8 @@ public class TelephonyManager {
      })
      @UnsupportedAppUsage
      public String getLine1Number(int subId) {
@@ -8022,16 +8346,38 @@ index 65581173..7fd52bfa 100644
          android.util.SeempLog.record_str(9, ""+subId);
          String number = null;
          try {
-@@ -5306,6 +5321,9 @@ public class TelephonyManager {
+@@ -5306,6 +5327,9 @@ public class TelephonyManager {
       */
      @RequiresPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
      public List<CellInfo> getAllCellInfo() {
-+        if (android.app.StealthProfileHook.shouldIsolateScans()) {
++        if (android.app.StealthProfileHook.shouldIsolateLocationScans(getOpPackageName())) {
 +            return java.util.Collections.emptyList();
 +        }
          try {
              ITelephony telephony = getITelephony();
              if (telephony == null)
+@@ -5384,6 +5408,10 @@ public class TelephonyManager {
+     @RequiresPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+     public void requestCellInfoUpdate(
+             @NonNull @CallbackExecutor Executor executor, @NonNull CellInfoCallback callback) {
++        if (android.app.StealthProfileHook.shouldIsolateLocationScans(getOpPackageName())) {
++            executor.execute(() -> callback.onCellInfo(java.util.Collections.emptyList()));
++            return;
++        }
+         try {
+             ITelephony telephony = getITelephony();
+             if (telephony == null) return;
+@@ -5425,6 +5453,10 @@ public class TelephonyManager {
+             android.Manifest.permission.MODIFY_PHONE_STATE})
+     public void requestCellInfoUpdate(@NonNull WorkSource workSource,
+             @NonNull @CallbackExecutor Executor executor, @NonNull CellInfoCallback callback) {
++        if (android.app.StealthProfileHook.shouldIsolateLocationScans(getOpPackageName())) {
++            executor.execute(() -> callback.onCellInfo(java.util.Collections.emptyList()));
++            return;
++        }
+         try {
+             ITelephony telephony = getITelephony();
+             if (telephony == null) return;
 diff --git a/wifi/java/android/net/wifi/WifiInfo.java b/wifi/java/android/net/wifi/WifiInfo.java
 index 0b557942..a3f9a1a2 100644
 --- a/wifi/java/android/net/wifi/WifiInfo.java
@@ -8064,7 +8410,7 @@ index 0b557942..a3f9a1a2 100644
      }
  
 diff --git a/wifi/java/android/net/wifi/WifiManager.java b/wifi/java/android/net/wifi/WifiManager.java
-index 9f1ce45f..e04fd26d 100644
+index 9f1ce45f..29321338 100644
 --- a/wifi/java/android/net/wifi/WifiManager.java
 +++ b/wifi/java/android/net/wifi/WifiManager.java
 @@ -1208,6 +1208,10 @@ public class WifiManager {
@@ -8078,13 +8424,74 @@ index 9f1ce45f..e04fd26d 100644
          try {
              ParceledListSlice<WifiConfiguration> parceledList =
                      mService.getConfiguredNetworks(mContext.getOpPackageName());
-@@ -2340,6 +2344,9 @@ public class WifiManager {
+@@ -2340,6 +2344,10 @@ public class WifiManager {
       * in order to get valid results.
       */
      public List<ScanResult> getScanResults() {
-+        if (android.app.StealthProfileHook.shouldIsolateScans()) {
++        if (android.app.StealthProfileHook.shouldIsolateLocationScans(
++                mContext != null ? mContext.getOpPackageName() : null)) {
 +            return java.util.Collections.emptyList();
 +        }
          android.util.SeempLog.record(55);
          try {
              return mService.getScanResults(mContext.getOpPackageName());
+diff --git a/wifi/java/android/net/wifi/WifiScanner.java b/wifi/java/android/net/wifi/WifiScanner.java
+index 66dc992d..07676315 100644
+--- a/wifi/java/android/net/wifi/WifiScanner.java
++++ b/wifi/java/android/net/wifi/WifiScanner.java
+@@ -914,6 +914,10 @@ public class WifiScanner {
+      * {@hide}
+      */
+     public List<ScanResult> getSingleScanResults() {
++        if (android.app.StealthProfileHook.shouldIsolateLocationScans(
++                mContext != null ? mContext.getOpPackageName() : null)) {
++            return new ArrayList<ScanResult>();
++        }
+         validateChannel();
+         Bundle scanParams = new Bundle();
+         scanParams.putString(REQUEST_PACKAGE_NAME_KEY, mContext.getOpPackageName());
+@@ -1425,11 +1429,30 @@ public class WifiScanner {
+                         removeListener(msg.arg2);
+                     }
+                     break;
+-                case CMD_SCAN_RESULT :
+-                    ((ScanListener) listener).onResults(
+-                            ((ParcelableScanData) msg.obj).getResults());
++                case CMD_SCAN_RESULT : {
++                    ScanData[] scanResults = ((ParcelableScanData) msg.obj).getResults();
++                    if (android.app.StealthProfileHook.shouldIsolateLocationScans(
++                            mContext != null ? mContext.getOpPackageName() : null)
++                            && scanResults != null) {
++                        ScanData[] empty = new ScanData[scanResults.length];
++                        for (int i = 0; i < scanResults.length; i++) {
++                            ScanData sd = scanResults[i];
++                            empty[i] = (sd != null)
++                                    ? new ScanData(sd.getId(), sd.getFlags(),
++                                            sd.getBucketsScanned(), sd.getBandScanned(),
++                                            new ScanResult[0])
++                                    : new ScanData(0, 0, new ScanResult[0]);
++                        }
++                        scanResults = empty;
++                    }
++                    ((ScanListener) listener).onResults(scanResults);
+                     return;
++                }
+                 case CMD_FULL_SCAN_RESULT :
++                    if (android.app.StealthProfileHook.shouldIsolateLocationScans(
++                            mContext != null ? mContext.getOpPackageName() : null)) {
++                        return;
++                    }
+                     ScanResult result = (ScanResult) msg.obj;
+                     ((ScanListener) listener).onFullResult(result);
+                     return;
+@@ -1438,6 +1461,10 @@ public class WifiScanner {
+                     removeListener(msg.arg2);
+                     break;
+                 case CMD_PNO_NETWORK_FOUND:
++                    if (android.app.StealthProfileHook.shouldIsolateLocationScans(
++                            mContext != null ? mContext.getOpPackageName() : null)) {
++                        return;
++                    }
+                     ((PnoScanListener) listener).onPnoNetworkFound(
+                             ((ParcelableScanResults) msg.obj).getResults());
+                     return;

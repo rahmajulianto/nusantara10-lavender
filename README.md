@@ -4,11 +4,12 @@ Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release
 
 ## Latest Verified Build (`v38 + ROM Stealth v39.3 + AlwaysStrong + BakaSU/SUSFS v1.5.5` / 29 Dec 2026)
 
-- **ROM ZIP**: `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` (`935 MB` / `980,068,731 B`)
-- **SHA-256**: `1f2ea17f89cf21c83fc40d9c2d5c1434960e1d161ccf02383fcb8e590f7144e1`
+- **ROM ZIP**: `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` (`935 MB` / `980,068,243 B`)
+- **SHA-256**: `4d54c84cd300ae1d886b928f0d8740b2320cf5063d75b1ceb82446d9b821c4de`
 - **Kernel**: `Linux 4.4.247-perf #10` (BakaSU + SUSFS v1.5.5 + ROM Stealth v39.2, commit `0ea8211a`, `boot.img` SHA-256 `48c27bf81e10ed7a963eba0d70cf3fae42e7ff903501e5ae69a7f9627cdcbc81`)
 - **Play Integrity**: `Device is certified` + `[MEETS_BASIC_INTEGRITY, MEETS_DEVICE_INTEGRITY, MEETS_STRONG_INTEGRITY]` (native `AlwaysStrongEngine`, zero Zygisk, native MD3 Christmas Settings UI + RKP Manufacturer Auto-Match)
-- **Duck Detector**: `0 Danger`, `0 Warning`, `22 Ready`, `0 Pending`, `Overview: Clear`
+- **Duck Detector**: `0 Danger`, `0 Warning`, `22 Ready`, `0 Pending`, `Overview: Clear` (`Location Risk: No local contract mismatch observed`)
+- **Zero-Real-Location-Leak StealthLocation**: GMS `FusedLocationProvider` (`fine` & `coarse`) and all `LocationManager` providers (`gps`/`network`/`fused`/`passive`) stay 100% locked onto `StealthLocation` with `isFromMockProvider() == false` for all user apps (enrolled & unenrolled), while real Wi-Fi/Cell/GNSS/NMEA triangulation is blocked for user apps, GMS NLP, and Qualcomm IZat without breaking Settings Wi-Fi UI scanning.
 - **Banking & Wallet Live Check (`lavender`)**:
   - `ShopeePay` (`com.shopeepay.id`): passes phone login cleanly with zero `error: 90309999` and zero `RenderThread` crashes in both `default` and spoofed `TEST12` (`Mi MIX 3 5G`) profiles with `Deep Native Property Sync = ON`, zero `libandroid_prop_compat.so` inline-hooking of `libc.so`, full caller-aware `ro.board.platform` spoofing in Bionic, and zero host `ro.ril.miui.imei0/1`, `ro.boot.cpuid`, `ro.odm.build.version.incremental`, or `ro.boot.bootreason` leaks.
   - `BRImo` (`id.co.bri.brimo`) and `Livin' by Mandiri` (`id.bmri.livin`) pass Promon SHIELD / DexGuard and reach welcome/login UI cleanly (`0` crashes).

@@ -5,12 +5,38 @@ Android 10 (API 29) | Kernel Linux 4.4.247-perf (BakaSU + ROM Stealth) | SELinux
 ========================================================================
 v38 + ROM Stealth v39.3 + AlwaysStrong + BakaSU/SUSFS v1.5.5 Final (2026-12-29)
 ========================================================================
-ZIP: Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip (935 MB / 980,068,731 B)
-SHA-256: 1f2ea17f89cf21c83fc40d9c2d5c1434960e1d161ccf02383fcb8e590f7144e1
+ZIP: Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip (935 MB / 980,068,243 B)
+SHA-256: 4d54c84cd300ae1d886b928f0d8740b2320cf5063d75b1ceb82446d9b821c4de
 Boot Image: boot_bakasu_susfs_v5.img (SHA-256: 48c27bf81e10ed7a963eba0d70cf3fae42e7ff903501e5ae69a7f9627cdcbc81)
 Kernel: Linux 4.4.247-perf #10 SMP PREEMPT Tue Dec 29 09:46:30 UTC 2026 (BakaSU + SUSFS v1.5.5)
 
 Added / Fixed:
+- Complete Zero-Real-Location-Leak Isolation (GMS FusedLocationProvider,
+  LocationManagerService, Raw GNSS/NMEA, Wi-Fi Scans & Cell Towers):
+  - LocationManagerService.java: allowed mPassiveProvider updates through
+    handleLocationChangedLocked() while mStealthMockActive is true so GMS
+    GoogleLocationManagerService receives StealthLocation updates live;
+    kept LOCATION_PROVIDERS_ALLOWED (gps,network) and PROVIDERS_CHANGED_ACTION
+    active for mock providers; populated EXTRA_NO_GPS_LOCATION on mock fixes
+    and cleared stale real caches on activation; delivered HAS_MOCK_PROVIDER_MASK
+    ONLY to com.google.android.gms while stripping it for all other callers;
+    published rom_stealth_loc_active=1/0 and suppressed GNSS batching while active.
+  - Location.java & StealthProfileHook.java: exposed isFromMockProvider() ONLY
+    to system_server and non-unstable GMS FLP so GMS FusedLocationProvider
+    immediately enters Mock Override Mode (fine + coarse), while stripping
+    HAS_MOCK_PROVIDER_MASK and mock extras in Location.CREATOR.createFromParcel(),
+    setIsFromMockProvider(), and getExtras() for ALL user apps (enrolled & unenrolled).
+  - GnssLocationProvider.java: suppressed real GNSS HAL location, SvStatus,
+    NMEA, Measurements, NavigationMessage, and LocationBatch callbacks while
+    StealthLocation mock is active.
+  - WifiManager.java, WifiScanner.java, TelephonyManager.java &
+    TelephonyRegistry.java: blocked real Wi-Fi scan results (including GMS
+    WifiScanner) and all Cell Tower geolocation APIs (getAllCellInfo,
+    getCellLocation, getNeighboringCellInfo, both requestCellInfoUpdate
+    overloads, and TelephonyRegistry onCellInfoChanged/onCellLocationChanged)
+    for all user apps, GMS NLP, and Qualcomm IZat (com.qualcomm.location)
+    while StealthLocation mock is active, while keeping system_server
+    (ScanRequestProxy), Settings Wi-Fi UI, SystemUI, and telephony working.
 - ShopeePay Login Fix (error: 90309999 / action_type: 2) + Full Native
   Identity Closure (bionic + libandroid_runtime + StealthProfileHook + sys_cfg_ctl):
   - Removed System.loadLibrary("android_prop_compat") from StealthProfileHook
@@ -72,7 +98,17 @@ Verified Live (ea62716 / Redmi Note 7 lavender):
 - ShopeePay (com.shopeepay.id): passes LoginWithPhoneActivity ->
   OtpVerifyActivity cleanly with zero error 90309999 in BOTH default
   profile and spoofed TEST12 (Mi MIX 3 5G) with Deep Native Property Sync ON.
-- Duck Detector: 0 Danger, 0 Warning, 22 Ready, 0 Pending, Overview Clear.
+- Duck Detector: 0 Danger, 0 Warning, 22 Ready, 0 Pending, Overview Clear
+  (Location Risk: No local contract mismatch observed).
+- Zero-Real-Location-Leak Live Proof (StealthLocation active at Menteng):
+  - GMS GoogleLocationManagerService: enabled providers={passive, gps, fused, network},
+    last location (fine) & last location (coarse) both locked onto Menteng
+    (-6.203036,106.834771 / -6.216216,106.826299), zero real-location snapback.
+  - Unenrolled app probe (LocProbe): gps/network/fused/passive last & live updates
+    100% Menteng with isFromMockProvider()=false and mock noGPSLocation;
+    WIFI_SCAN_COUNT=0, CELL_ALL_COUNT=0, CELL_LOC=null, CELL_NEIGHBOR_COUNT=0,
+    CELL_REQ_UPDATE_COUNT=0, NMEA_COUNT_AFTER_3S=0.
+  - Settings Wi-Fi UI while rom_stealth_loc_active=1: lists nearby APs normally.
 - Play Integrity (Play Store Developer Check): Device is certified,
   [MEETS_BASIC_INTEGRITY, MEETS_DEVICE_INTEGRITY, MEETS_STRONG_INTEGRITY].
 - BRImo (id.co.bri.brimo): launches cleanly to Daftar Sekarang / Masuk
