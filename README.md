@@ -4,8 +4,8 @@ Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release
 
 ## Latest Verified Build (`v38 + ROM Stealth v39.3 + AlwaysStrong + BakaSU/SUSFS v1.5.5` / 29 Dec 2026)
 
-- **ROM ZIP**: `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` (`935 MB` / `980,065,445 B`)
-- **SHA-256**: `e0db87c576cc1793629f66ccc41a593062fde089d1127e939dba3d1e85ee5858`
+- **ROM ZIP**: `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` (`935 MB` / `980,068,731 B`)
+- **SHA-256**: `1f2ea17f89cf21c83fc40d9c2d5c1434960e1d161ccf02383fcb8e590f7144e1`
 - **Kernel**: `Linux 4.4.247-perf #10` (BakaSU + SUSFS v1.5.5 + ROM Stealth v39.2, commit `0ea8211a`, `boot.img` SHA-256 `48c27bf81e10ed7a963eba0d70cf3fae42e7ff903501e5ae69a7f9627cdcbc81`)
 - **Play Integrity**: `Device is certified` + `[MEETS_BASIC_INTEGRITY, MEETS_DEVICE_INTEGRITY, MEETS_STRONG_INTEGRITY]` (native `AlwaysStrongEngine`, zero Zygisk, native MD3 Christmas Settings UI + RKP Manufacturer Auto-Match)
 - **Duck Detector**: `0 Danger`, `0 Warning`, `22 Ready`, `0 Pending`, `Overview: Clear`

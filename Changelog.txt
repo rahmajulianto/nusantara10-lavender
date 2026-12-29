@@ -5,8 +5,8 @@ Android 10 (API 29) | Kernel Linux 4.4.247-perf (BakaSU + ROM Stealth) | SELinux
 ========================================================================
 v38 + ROM Stealth v39.3 + AlwaysStrong + BakaSU/SUSFS v1.5.5 Final (2026-12-29)
 ========================================================================
-ZIP: Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip (935 MB / 980,065,445 B)
-SHA-256: e0db87c576cc1793629f66ccc41a593062fde089d1127e939dba3d1e85ee5858
+ZIP: Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip (935 MB / 980,068,731 B)
+SHA-256: 1f2ea17f89cf21c83fc40d9c2d5c1434960e1d161ccf02383fcb8e590f7144e1
 Boot Image: boot_bakasu_susfs_v5.img (SHA-256: 48c27bf81e10ed7a963eba0d70cf3fae42e7ff903501e5ae69a7f9627cdcbc81)
 Kernel: Linux 4.4.247-perf #10 SMP PREEMPT Tue Dec 29 09:46:30 UTC 2026 (BakaSU + SUSFS v1.5.5)
 
@@ -30,10 +30,13 @@ Added / Fixed:
     __loader_dladdr) keeps RenderThread/hwui/vendor/libhardware/gralloc/Adreno
     safely opening gralloc.sdm660.so without EGL_NOT_INITIALIZED crash.
   - Closed 4 additional host hardware leaks across both spoofed and default
-    isolated profiles: ro.ril.miui.imei0/1 (real hardware IMEIs in radio_prop),
+    isolated profiles: ro.ril.miui.imei0/1 (real hardware IMEIs in radio_prop;
+    bit-for-bit FNV-1a + Luhn parity between StealthProfileHook and sys_cfg_ctl),
     ro.boot.cpuid (real SoC CPUID in exported2_default_prop),
     ro.odm.build.version.incremental/ro.odm.build.id/ro.bootimage.build.*
-    (eng.androi.* build strings), and ro.boot.bootreason (reboot,adb -> cold).
+    (eng.androi.* build strings), and ro.boot.bootreason (reboot,adb -> cold),
+    including full .stealth_sprop generation for stock/default isolated profiles
+    so child getprop processes also see 100% isolated values.
 - Native AlwaysStrong Engine (AlwaysStrongEngine.java + KeyStore.java +
   native Settings MD3 Christmas UI + RKP Manufacturer Auto-Match):
   full zero-Zygisk Play Integrity (PIF + Keybox attestation chain forger)
