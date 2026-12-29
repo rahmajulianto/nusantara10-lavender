@@ -2,7 +2,17 @@
 
 Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release-keys`, Christmas Edition + ROM Stealth) maintained by **@admsoloraya**.
 
-## Latest Verified Build (`v38 + ROM Stealth v39 MockFix v2` / 28 Dec 2026)
+## Latest Verified Build (`v38 + ROM Stealth v39.2 + AlwaysStrong + BakaSU/SUSFS v1.5.5` / 29 Dec 2026)
+
+- **ROM ZIP**: `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` (`935 MB`)
+- **SHA-256**: `163b40aa531c7701ad5ae290ed8cbaaa5d055c68f6a0ae89ef87032ed3485abe`
+- **Kernel**: `Linux 4.4.247-perf #10` (BakaSU + SUSFS v1.5.5 + ROM Stealth v39.2, commit `0ea8211a`, `boot.img` SHA-256 `48c27bf81e10ed7a963eba0d70cf3fae42e7ff903501e5ae69a7f9627cdcbc81`)
+- **Play Integrity**: `Device is certified` + `[MEETS_BASIC_INTEGRITY, MEETS_DEVICE_INTEGRITY, MEETS_STRONG_INTEGRITY]` (native `AlwaysStrongEngine`, zero Zygisk, native MD3 Christmas Settings UI + RKP Manufacturer Auto-Match)
+- **Duck Detector**: `0 Danger`, `0 Warning`, `22 Ready`, `0 Pending`, `Overview: Clear`
+- **Banking & Wallet Live Check (`lavender`)**: `BRImo` (`id.co.bri.brimo`) and `Livin' by Mandiri` (`id.bmri.livin`) pass Promon SHIELD / DexGuard and reach welcome/login UI cleanly (`0` crashes); `GoPay`, `ShopeePay`, `Play Store`, and `StealthLocation` run with `0` `SIGSEGV`.
+- **Full Patch Export**: [`patches/v39_2_alwaysstrong_final/`](patches/v39_2_alwaysstrong_final/) + [`scripts/repack_v38_full_native.sh`](scripts/repack_v38_full_native.sh).
+
+### Previous Build (`v38 + ROM Stealth v39 MockFix v2` / 28 Dec 2026)
 
 - **ROM ZIP**: `Nusantara-EOL-lavender-27122026-v38-ROMStealth-v39-MockFix-v2.zip` (`934 MB`)
 - **SHA-256**: `1dac6754960dc4e41f3af6c3bb5cfea0d628cc5996677ef853b7b17ed0e6b1f4`

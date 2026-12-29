@@ -1,0 +1,88 @@
+diff --git a/config/branding.mk b/config/branding.mk
+index c5e3770..d016f19 100644
+--- a/config/branding.mk
++++ b/config/branding.mk
+@@ -5,7 +5,7 @@ NAD_OTA_BRANCH := 10
+ 
+ # Set all versions
+ BUILD_DATE := $(shell date -u +%d%m%Y)
+-BUILD_TIME := $(shell date -u +%H%M)
++BUILD_TIME := v39
+ BUILD_DATE_TIME := $(BUILD_TIME)$(BUILD_DATE)
+ ROM_FINGERPRINT := Nusantara/$(NAD_VERSION_BASE)/$(PLATFORM_VERSION)/$(NAD_BUILD_TYPE)/$(BUILD_ID)/$(BUILD_DATE)/$(BUILD_TIME)
+ 
+diff --git a/config/common.mk b/config/common.mk
+index 72ff2e0..2fc4a62 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -33,7 +33,6 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+     persist.sys.disable_rescue=true \
+     persist.debug.wfd.enable=1 \
+     persist.sys.wfd.virtual=0 \
+-    ro.build.selinux=1
+ 
+ PRODUCT_PROPERTY_OVERRIDES += \
+     ro.services.whitelist.packagelist=com.google.android.gms
+@@ -57,7 +56,6 @@ $(foreach f,$(wildcard vendor/nusantara/prebuilt/common/etc/init/*.rc),\
+ PRODUCT_COPY_FILES += \
+     vendor/nusantara/build/tools/backuptool.sh:install/bin/backuptool.sh \
+     vendor/nusantara/build/tools/backuptool.functions:install/bin/backuptool.functions \
+-    vendor/nusantara/build/tools/50-nad.sh:$(TARGET_COPY_OUT_SYSTEM)/addon.d/50-nad.sh
+ 
+ ifneq ($(AB_OTA_PARTITIONS),)
+ PRODUCT_COPY_FILES += \
+diff --git a/support/res/layout/preference_custom_seekbar.xml b/support/res/layout/preference_custom_seekbar.xml
+index 16940fb..2685de3 100644
+--- a/support/res/layout/preference_custom_seekbar.xml
++++ b/support/res/layout/preference_custom_seekbar.xml
+@@ -1,19 +1,12 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright (C) 2014-2016 The Android Open Source Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:paddingStart="14dp"
++    android:paddingEnd="14dp"
++    android:paddingTop="4dp"
++    android:paddingBottom="4dp"
++    android:clipToPadding="false">
+ <LinearLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+@@ -22,7 +15,7 @@
+     android:gravity="center_vertical"
+     android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+     android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-    android:background="?android:attr/activatedBackgroundIndicator"
++    android:background="@color/nad_support_card_bg"
+     android:clipToPadding="false">
+ 
+     <LinearLayout
+@@ -135,7 +128,6 @@
+         </RelativeLayout>
+     </RelativeLayout>
+ 
+-    <!-- Preference should place its actual preference widget here. -->
+     <LinearLayout android:id="@android:id/widget_frame"
+         android:layout_width="wrap_content"
+         android:layout_height="match_parent"
+@@ -143,3 +135,5 @@
+         android:paddingStart="16dp"
+         android:orientation="vertical" />
+ </LinearLayout>
++
++</FrameLayout>

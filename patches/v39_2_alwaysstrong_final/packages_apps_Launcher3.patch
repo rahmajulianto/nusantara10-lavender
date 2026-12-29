@@ -1,0 +1,152 @@
+diff --git a/res/drawable/bg_all_apps_searchbox.xml b/res/drawable/bg_all_apps_searchbox.xml
+index a192570..1ab4566 100644
+--- a/res/drawable/bg_all_apps_searchbox.xml
++++ b/res/drawable/bg_all_apps_searchbox.xml
+@@ -1,19 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright (C) 2018 The Android Open Source Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+-    <solid android:color="?attr/popupColorPrimary" />
+-    <corners android:radius="@*android:dimen/config_dialogCornerRadius" />
+-</shape>
+\ No newline at end of file
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <solid android:color="#FFFDF8F6" />
++    <stroke android:width="1.5dp" android:color="#CCF5C542" />
++    <corners android:radius="28dp" />
++</shape>
+diff --git a/res/drawable/ic_allapps_search.xml b/res/drawable/ic_allapps_search.xml
+index 2aeb947..4421b45 100644
+--- a/res/drawable/ic_allapps_search.xml
++++ b/res/drawable/ic_allapps_search.xml
+@@ -1,24 +1,14 @@
+-<?xml version="1.0" encoding="utf-8"?><!--
+-     Copyright (C) 2016 The Android Open Source Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+     android:width="24dp"
+     android:height="24dp"
+-    android:viewportHeight="24.0"
+-    android:viewportWidth="24.0">
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+         android:fillColor="?android:attr/colorAccent"
+-        android:pathData="M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z" />
++        android:pathData="M15.5,14 h-0.79 l-0.28,-0.27 C15.41,12.59 16,11.11 16,9.5 C16,5.91 13.09,3 9.5,3 S3,5.91 3,9.5 C3,13.09 5.91,16 9.5,16 C11.11,16 12.59,15.41 13.73,14.43 L14,14.71 V15.5 L19,20.49 L20.49,19 L15.5,14 Z M9.5,14 C7.01,14 5,11.99 5,9.5 S7.01,5 9.5,5 S14,7.01 14,9.5 S11.99,14 9.5,14 Z" />
++    <!-- Crisp Bethlehem star glint inside search lens -->
++    <path
++        android:fillColor="?android:attr/colorAccent"
++        android:pathData="M9.5,6.8 L10.2,8.8 L12.2,9.5 L10.2,10.2 L9.5,12.2 L8.8,10.2 L6.8,9.5 L8.8,8.8 Z" />
+ </vector>
+diff --git a/src/com/android/launcher3/customization/ShadeShortcutFactory.java b/src/com/android/launcher3/customization/ShadeShortcutFactory.java
+index 04fa950..702619d 100644
+--- a/src/com/android/launcher3/customization/ShadeShortcutFactory.java
++++ b/src/com/android/launcher3/customization/ShadeShortcutFactory.java
+@@ -15,11 +15,67 @@ public class ShadeShortcutFactory extends SystemShortcutFactory {
+     public ShadeShortcutFactory(Context context) {
+         super(new BottomSheetShortcut(),
+                 new SystemShortcut.Widgets(),
++                new StealthShortcut(),
+                 new SystemShortcut.Install(),
+                 new SystemShortcut.Uninstall(),
+                 new SystemShortcut.DismissPrediction());
+     }
+ 
++    private static boolean isStealthEnrolled(Context ctx, ItemInfo itemInfo) {
++        if (itemInfo == null || itemInfo.getTargetComponent() == null) return false;
++        String pkg = itemInfo.getTargetComponent().getPackageName();
++        if (pkg == null || "com.android.stealthprofiles".equals(pkg)
++                || ctx.getPackageName().equals(pkg)) {
++            return false;
++        }
++        java.io.File f = new java.io.File(ctx.getFilesDir(), ".stealth_enrolled");
++        if (!f.isFile() || !f.canRead()) return false;
++        try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(f))) {
++            String line;
++            while ((line = br.readLine()) != null) {
++                if (pkg.equals(line.trim())) return true;
++            }
++        } catch (Throwable ignored) {}
++        return false;
++    }
++
++    public static class StealthShortcut extends SystemShortcut<Launcher> {
++        public StealthShortcut() {
++            super(R.drawable.ic_protected_locked, R.string.app_info_drop_target_label);
++        }
++
++        @Override
++        public void setIconAndLabelFor(View iconView, android.widget.TextView labelView) {
++            iconView.setBackgroundResource(R.drawable.ic_protected_locked);
++            labelView.setText("Stealth");
++        }
++
++        @Override
++        public void setIconAndContentDescriptionFor(android.widget.ImageView view) {
++            view.setImageResource(R.drawable.ic_protected_locked);
++            view.setContentDescription("Stealth");
++        }
++
++        @Override
++        public View.OnClickListener getOnClickListener(Launcher launcher, ItemInfo itemInfo) {
++            if (!isStealthEnrolled(launcher, itemInfo)) return null;
++            final String pkg = itemInfo.getTargetComponent().getPackageName();
++            return (view) -> {
++                dismissTaskMenuView(launcher);
++                android.content.Intent i = new android.content.Intent();
++                i.setClassName("com.android.stealthprofiles",
++                        "com.android.stealthprofiles.ProfileQuickSwitchActivity");
++                i.putExtra("pkg", pkg);
++                i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK
++                        | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP);
++                try {
++                    launcher.startActivity(i);
++                } catch (Throwable ignored) {}
++            };
++        }
++    }
++
++
+     public static class BottomSheetShortcut extends SystemShortcut.AppInfo {
+         @Override
+         public View.OnClickListener getOnClickListener(
+diff --git a/src/com/android/launcher3/popup/SystemShortcut.java b/src/com/android/launcher3/popup/SystemShortcut.java
+index 431a899..d35224d 100644
+--- a/src/com/android/launcher3/popup/SystemShortcut.java
++++ b/src/com/android/launcher3/popup/SystemShortcut.java
+@@ -217,6 +217,7 @@ public abstract class SystemShortcut<T extends BaseDraggingActivity>
+         public View.OnClickListener getOnClickListener(
+                 BaseDraggingActivity activity, ItemInfo itemInfo) {
+             // Get application information.
++            if (itemInfo == null || itemInfo.getTargetComponent() == null) return null;
+             String packageName = itemInfo.getTargetComponent().getPackageName();
+             boolean isSystemApp = Utilities.isSystemApp(activity.getApplicationContext(),
+                     packageName);

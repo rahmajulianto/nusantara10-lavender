@@ -3,6 +3,57 @@ Maintainer: @admsoloraya
 Android 10 (API 29) | Kernel Linux 4.4.247-perf (BakaSU + ROM Stealth) | SELinux Enforcing
 
 ========================================================================
+v38 + ROM Stealth v39.2 + AlwaysStrong + BakaSU/SUSFS v1.5.5 Final (2026-12-29)
+========================================================================
+ZIP: Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip (935 MB / 980,094,153 B)
+SHA-256: 163b40aa531c7701ad5ae290ed8cbaaa5d055c68f6a0ae89ef87032ed3485abe
+Boot Image: boot_bakasu_susfs_v5.img (SHA-256: 48c27bf81e10ed7a963eba0d70cf3fae42e7ff903501e5ae69a7f9627cdcbc81)
+Kernel: Linux 4.4.247-perf #10 SMP PREEMPT Tue Dec 29 09:46:30 UTC 2026 (BakaSU + SUSFS v1.5.5)
+
+Added / Fixed:
+- Native AlwaysStrong Engine (AlwaysStrongEngine.java + KeyStore.java +
+  native Settings MD3 Christmas UI + RKP Manufacturer Auto-Match):
+  full zero-Zygisk Play Integrity (PIF + Keybox attestation chain forger)
+  with strict opt-in toggles (zero fallback/hooks when disabled).
+  Per-package security patch alignment uses ro.build.version.security_patch
+  for non-GMS/Vending apps and PIF SECURITY_PATCH for GMS/Vending.
+- Kernel BakaSU + SUSFS v1.5.5 (rahmajulianto/android_kernel_xiaomi_sdm660
+  commit 0ea8211a):
+  - fs/proc/array.c: restored stock TracerPid reporting so Promon SHIELD /
+    DexGuard self-ptrace canaries pass (fixes BRImo & Livin' Mandiri
+    ArithmeticException divide-by-zero startup crashes).
+  - mm/rom_stealth_prop.c: contiguous zero-hole prop_area trie rebuild
+    (rs_rebuild_prop_area_trie), universal crypto/oem_unlock/usb/adbd
+    spoofing for appid >= 10000, /proc/stealth_uid_map 0660 0:1000,
+    default xiaomi OEM markers for unenrolled & isolatedProcess apps.
+  - fs/open.c: fallback to rom_stealth_open_oem_marker_file() on read-only
+    ENOENT matching OEM markers (with minimal valid ZIP EOCD for .jar).
+  - fs/proc/task_mmu.c: renders wrapped prop_area shmem VMAs cleanly as
+    /dev/__properties__/u:object_r:* with real s_dev (removes (deleted)
+    artifact from /proc/self/maps and /proc/self/smaps).
+  - fs/proc_namespace.c: removed usb-ffs/adb filtering and duplicate hook
+    (eliminates NativeTest mount peer-group gap shared:24).
+- Init (system/core/init/property_service.cpp): populates exact shipped
+  vbmeta SHA-256 in ro.boot.vbmeta.digest (fixes Bootloader & TEE checks).
+- Bionic (bionic/libc): clean AOSP system_properties.cpp + in-place
+  MAP_FIXED prop_area remap on post-fork uid change + CachedProperty
+  cached_uid_ guard (fixes SEGV_MAPERR in tzset_unlocked).
+- Framework (RomStealth.java + PackageManagerService.java): added
+  ALWAYS_HIDDEN_ROM_PACKAGES (OmniStyle, Resukisu, BakaSU, Lineage Doze,
+  nadclear themes) hidden from non-system apps.
+
+Verified Live (ea62716 / Redmi Note 7 lavender):
+- Duck Detector: 0 Danger, 0 Warning, 22 Ready, 0 Pending, Overview Clear.
+- Play Integrity (Play Store Developer Check): Device is certified,
+  [MEETS_BASIC_INTEGRITY, MEETS_DEVICE_INTEGRITY, MEETS_STRONG_INTEGRITY].
+- BRImo (id.co.bri.brimo): launches cleanly to Daftar Sekarang / Masuk
+  welcome screen (0 crashes).
+- Livin' by Mandiri (id.bmri.livin): launches cleanly to Mulai Sekarang
+  welcome screen (0 crashes).
+- GoPay, ShopeePay, Play Store, StealthLocation: all running with 0
+  SIGSEGV and 0 FATAL EXCEPTION.
+
+========================================================================
 v38 + ROM Stealth v39 MockFix v2 (2026-12-28) - Decrypted & Mock GPS Fix
 ========================================================================
 ZIP: Nusantara-EOL-lavender-27122026-v38-ROMStealth-v39-MockFix-v2.zip (934 MB)

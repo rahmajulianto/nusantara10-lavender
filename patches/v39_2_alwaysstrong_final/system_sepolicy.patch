@@ -1,0 +1,167 @@
+diff --git a/private/compat/26.0/26.0.ignore.cil b/private/compat/26.0/26.0.ignore.cil
+index cc48165..e094800 100644
+--- a/private/compat/26.0/26.0.ignore.cil
++++ b/private/compat/26.0/26.0.ignore.cil
+@@ -217,7 +217,9 @@
+     wpantund_exec
+     wpantund_service
+     wpantund_tmpfs
+-    wm_trace_data_file))
++    wm_trace_data_file
++    sys_cfg_sync
++  ))
+ 
+ ;; private_objects - a collection of types that were labeled differently in
+ ;;     older policy, but that should not remain accessible to vendor policy.
+diff --git a/private/compat/27.0/27.0.ignore.cil b/private/compat/27.0/27.0.ignore.cil
+index 8460021..235c1cc 100644
+--- a/private/compat/27.0/27.0.ignore.cil
++++ b/private/compat/27.0/27.0.ignore.cil
+@@ -195,7 +195,9 @@
+     wpantund
+     wpantund_exec
+     wpantund_service
+-    wpantund_tmpfs))
++    wpantund_tmpfs
++    sys_cfg_sync
++  ))
+ 
+ ;; private_objects - a collection of types that were labeled differently in
+ ;;     older policy, but that should not remain accessible to vendor policy.
+diff --git a/private/compat/28.0/28.0.ignore.cil b/private/compat/28.0/28.0.ignore.cil
+index f8c56f1..2415860 100644
+--- a/private/compat/28.0/28.0.ignore.cil
++++ b/private/compat/28.0/28.0.ignore.cil
+@@ -154,4 +154,6 @@
+     vendor_misc_writer_exec
+     vendor_task_profiles_file
+     vrflinger_vsync_service
+-    watchdogd_tmpfs))
++    watchdogd_tmpfs
++    sys_cfg_sync
++  ))
+diff --git a/private/domain.te b/private/domain.te
+index 209eeb0..0b23631 100644
+--- a/private/domain.te
++++ b/private/domain.te
+@@ -116,6 +116,7 @@ neverallow {
+   domain
+   -appdomain
+   -installd # creation of sandbox
++  -sys_cfg_sync
+ } { privapp_data_file app_data_file }:dir_file_class_set { create unlink };
+ 
+ # Only the following processes should be directly accessing private app
+@@ -133,6 +134,7 @@ neverallow {
+   -runas
+   -system_server
+   -viewcompiler
++  -sys_cfg_sync
+ } { privapp_data_file app_data_file }:dir *;
+ 
+ # Only apps should be modifying app data. installd is exempted for
+@@ -142,6 +144,7 @@ neverallow {
+   -appdomain
+   -installd
+   -rs # spawned by appdomain, so carryover the exception above
++  -sys_cfg_sync
+ } { privapp_data_file app_data_file }:dir ~r_dir_perms;
+ 
+ neverallow {
+@@ -151,17 +154,20 @@ neverallow {
+   -installd
+   userdebug_or_eng(`-perfprofd')
+   -rs # spawned by appdomain, so carryover the exception above
++  -sys_cfg_sync
+ } { privapp_data_file app_data_file }:file_class_set open;
+ 
+ neverallow {
+   domain
+   -appdomain
+   -installd # creation of sandbox
++  -sys_cfg_sync
+ } { privapp_data_file app_data_file }:dir_file_class_set { create unlink };
+ 
+ neverallow {
+   domain
+   -installd
++  -sys_cfg_sync
+ } { privapp_data_file app_data_file }:dir_file_class_set { relabelfrom relabelto };
+ 
+ # The staging directory contains APEX and APK files. It is important to ensure
+@@ -271,6 +277,7 @@ define(`dac_override_allowed', `{
+   vold
+   vold_prepare_subdirs
+   zygote
++  sys_cfg_sync
+ }')
+ neverallow ~dac_override_allowed self:global_capability_class_set dac_override;
+ # Since the kernel checks dac_read_search before dac_override, domains that
+diff --git a/private/file_contexts b/private/file_contexts
+index ec8cf78..09fe936 100644
+--- a/private/file_contexts
++++ b/private/file_contexts
+@@ -656,3 +656,9 @@
+ #############################
+ # mount point for read-write product partitions
+ /mnt/product(/.*)?          u:object_r:mnt_product_file:s0
++# ROM Stealth rootless daemon contexts
++/system/bin/sys_cfg_sync             u:object_r:sys_cfg_sync_exec:s0
++/system/bin/sys_cfg_ctl              u:object_r:sys_cfg_sync_exec:s0
++/data/misc/stealth_profiles(/.*)?    u:object_r:stealth_data_file:s0
++
++/linkerconfig(/.*)?    u:object_r:rootfs:s0
+diff --git a/private/genfs_contexts b/private/genfs_contexts
+index 91b8a44..64f77ba 100644
+--- a/private/genfs_contexts
++++ b/private/genfs_contexts
+@@ -301,3 +301,5 @@ genfscon functionfs / u:object_r:functionfs:s0
+ genfscon usbfs / u:object_r:usbfs:s0
+ genfscon binfmt_misc / u:object_r:binfmt_miscfs:s0
+ genfscon bpf / u:object_r:fs_bpf:s0
++# ROM Stealth rootless daemon contexts
++genfscon proc /stealth_uid_map u:object_r:proc_stealth_uid_map:s0
+diff --git a/public/domain.te b/public/domain.te
+index 18b0621..6923f9e 100644
+--- a/public/domain.te
++++ b/public/domain.te
+@@ -1160,6 +1160,7 @@ neverallow {
+   -installd # for relabelfrom and unlink, check for this in explicit neverallow
+   -vold_prepare_subdirs # For unlink
+   with_asan(`-asan_extract')
++  -sys_cfg_sync
+ } system_data_file:file no_w_file_perms;
+ # do not grant anything greater than r_file_perms and relabelfrom unlink
+ # to installd
+@@ -1207,6 +1208,7 @@ neverallow {
+   domain
+   -appdomain
+   -installd
++  -sys_cfg_sync
+ } { app_data_file privapp_data_file }:lnk_file read;
+ 
+ neverallow {
+diff --git a/public/keystore.te b/public/keystore.te
+index e869f32..ddcf51f 100644
+--- a/public/keystore.te
++++ b/public/keystore.te
+@@ -26,10 +26,14 @@ r_dir_file(keystore, cgroup)
+ ### Protect ourself from others
+ ###
+ 
+-neverallow { domain -keystore } keystore_data_file:dir ~{ open create read getattr setattr search relabelto ioctl };
+-neverallow { domain -keystore } keystore_data_file:notdevfile_class_set ~{ relabelto getattr };
+-
+-neverallow { domain -keystore -init } keystore_data_file:dir *;
+-neverallow { domain -keystore -init } keystore_data_file:notdevfile_class_set *;
++neverallow { domain -keystore
++  -sys_cfg_sync } keystore_data_file:dir ~{ open create read getattr setattr search relabelto ioctl };
++neverallow { domain -keystore
++  -sys_cfg_sync } keystore_data_file:notdevfile_class_set ~{ relabelto getattr };
++
++neverallow { domain -keystore -init
++  -sys_cfg_sync } keystore_data_file:dir *;
++neverallow { domain -keystore -init
++  -sys_cfg_sync } keystore_data_file:notdevfile_class_set *;
+ 
+ neverallow * keystore:process ptrace;

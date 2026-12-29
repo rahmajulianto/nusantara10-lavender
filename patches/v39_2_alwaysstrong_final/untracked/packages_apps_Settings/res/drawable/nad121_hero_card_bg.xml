@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#40F5C542">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="135"
+                        android:startColor="#FF991B1B"
+                        android:centerColor="#FF7F1D1D"
+                        android:endColor="#FF14532D" />
+                    <stroke android:width="1.5dp" android:color="#FFF5C542" />
+                    <corners android:radius="26dp" />
+                </shape>
+            </item>
+            <item
+                android:width="112dp"
+                android:height="112dp"
+                android:gravity="end|center_vertical"
+                android:right="6dp"
+                android:drawable="@drawable/nad58_xmas_hero_ornament" />
+        </layer-list>
+    </item>
+</ripple>

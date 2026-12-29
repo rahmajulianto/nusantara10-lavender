@@ -1,0 +1,2860 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 50c9f5c..5cb33de 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -3481,5 +3481,11 @@
+                 <category android:name="android.intent.category.DEFAULT" />
+             </intent-filter>
+         </activity>
++        <activity android:name=".Settings$RomStealthActivity"
++                  android:label="@string/rom_stealth_title"
++                  android:exported="true">
++            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
++                       android:value="com.android.settings.stealth.RomStealthFragment" />
++        </activity>
+     </application>
+ </manifest>
+diff --git a/proguard.flags b/proguard.flags
+index 1ea510e..5086963 100644
+--- a/proguard.flags
++++ b/proguard.flags
+@@ -72,3 +72,6 @@
+ 
+ # Custom rules
+ -keep class com.google.android.settings.** { *; }
++
++-keep class com.android.settings.stealth.** { *; }
++-keep class com.dirtyunicorns.tweaks.** { *; }
+diff --git a/res/drawable/ic_apps.xml b/res/drawable/ic_apps.xml
+index 841c25a..b0f1db7 100644
+--- a/res/drawable/ic_apps.xml
++++ b/res/drawable/ic_apps.xml
+@@ -1,29 +1,14 @@
+-<!--
+-    Copyright (C) 2017 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+-        android:pathData="M6 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 12c1.1 0 2-.9 2-2s-.9-2-2-2-2
+-.9-2 2 .9 2 2 2zm-6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0-6c1.1 0 2-.9
+-2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2
+-2zm4-8c0 1.1 .9 2 2 2s2-.9 2-2-.9-2-2-2-2 .9-2 2zm-4 2c1.1 0 2-.9
+-2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2
+-2zm0 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"
+-        android:fillColor="#FFFFFFFF"/>
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M4.2,4.2 H8.2 V8.2 H4.2 Z M10.0,4.2 H14.0 V8.2 H10.0 Z M15.8,4.2 H19.8 V8.2 H15.8 Z M4.2,10.0 H8.2 V14.0 H4.2 Z M15.8,10.0 H19.8 V14.0 H15.8 Z M4.2,15.8 H8.2 V19.8 H4.2 Z M10.0,15.8 H14.0 V19.8 H10.0 Z M15.8,15.8 H19.8 V19.8 H15.8 Z" />
++    <!-- Center tile replaced with crisp 4-point Christmas star -->
++    <path
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M12.0,9.4 L12.85,11.15 L14.6,12.0 L12.85,12.85 L12.0,14.6 L11.15,12.85 L9.4,12.0 L11.15,11.15 Z" />
+ </vector>
+diff --git a/res/drawable/ic_battery_charging_full.xml b/res/drawable/ic_battery_charging_full.xml
+index 8308532..8ddeea5 100644
+--- a/res/drawable/ic_battery_charging_full.xml
++++ b/res/drawable/ic_battery_charging_full.xml
+@@ -1,27 +1,14 @@
+-<!--
+-    Copyright (C) 2018 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+-        android:fillColor="#FF000000"
+-        android:pathData="M16.2,22.5H7.8c-1.3,0 -2.3,-1 -2.3,-2.3V5.8c0,-1.3 1,-2.3 2.3,-2.3h0.7v-2h7v2h0.7c1.3,0 2.3,1.1 2.3,2.3v14.3C18.5,21.5 17.5,22.5 16.2,22.5zM7.8,5.5c-0.2,0 -0.3,0.2 -0.3,0.3v14.3c0,0.2 0.2,0.3 0.3,0.3h8.3c0.2,0 0.3,-0.1 0.3,-0.3V5.8c0,-0.2 -0.1,-0.3 -0.3,-0.3h-2.7v-2h-3v2H7.8z"/>
++        android:fillColor="#FFFFFFFF"
++        android:fillType="evenOdd"
++        android:pathData="M15.67,4 H14 V2 H10 V4 H8.33 C7.6,4 7,4.6 7,5.33 V20.67 C7,21.4 7.6,22 8.33,22 H15.67 C16.4,22 17,21.4 17,20.67 V5.33 C17,4.6 16.4,4 15.67,4 Z M12.2,7.4 L9.2,13.6 H11.6 L11.0,18.6 L14.8,11.8 H12.3 Z" />
+     <path
+-        android:fillColor="#FF000000"
+-        android:pathData="M11.17,18.42v-4.58H9.5l3.33,-6.25v4.58h1.67L11.17,18.42z"/>
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M19.4,4.2 L19.95,5.8 L21.6,6.35 L19.95,6.9 L19.4,8.5 L18.85,6.9 L17.2,6.35 L18.85,5.8 Z" />
+ </vector>
+diff --git a/res/drawable/ic_devices_other.xml b/res/drawable/ic_devices_other.xml
+index c7b6cf2..87e6357 100644
+--- a/res/drawable/ic_devices_other.xml
++++ b/res/drawable/ic_devices_other.xml
+@@ -1,26 +1,13 @@
+-<!--
+-    Copyright (C) 2017 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
+-        android:autoMirrored="true"
+-        android:viewportHeight="24"
+-        android:viewportWidth="24">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+-        android:fillColor="@android:color/white"
+-        android:pathData="M3,6h18V4H3C1.9,4 1,4.9 1,6v12c0,1.1 0.9,2 2,2h4v-2H3V6zM13,12H9v1.78C8.39,14.33 8,15.11 8,16c0,0.89 0.39,1.67 1,2.22V20h4v-1.78c0.61,-0.55 1,-1.34 1,-2.22s-0.39,-1.67 -1,-2.22V12zM11,17.5c-0.83,0 -1.5,-0.67 -1.5,-1.5s0.67,-1.5 1.5,-1.5s1.5,0.67 1.5,1.5S11.83,17.5 11,17.5zM22,8h-6c-0.5,0 -1,0.5 -1,1v10c0,0.5 0.5,1 1,1h6c0.5,0 1,-0.5 1,-1V9C23,8.5 22.5,8 22,8zM21,18h-4v-8h4V18z"/>
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M3,6 H21 V4 H3 C1.9,4 1,4.9 1,6 V18 C1,19.1 1.9,20 3,20 H7 V18 H3 V6 Z M13,12 H9 V13.78 C8.39,14.33 8,15.11 8,16 C8,16.89 8.39,17.67 9,18.22 V20 H13 V18.22 C13.61,17.67 14,16.89 14,16 C14,15.11 13.61,14.33 13,13.78 V12 Z M11,17.5 C10.17,17.5 9.5,16.83 9.5,16 C9.5,15.17 10.17,14.5 11,14.5 C11.83,14.5 12.5,15.17 12.5,16 C12.5,16.83 11.83,17.5 11,17.5 Z M22,8 H16 C15.5,8 15,8.5 15,9 V19 C15,19.5 15.5,20 16,20 H22 C22.5,20 23,19.5 23,19 V9 C23,8.5 22.5,8 22,8 Z M21,18 H17 V10 H21 V18 Z" />
++    <path
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M8.5,7.2 L9.1,9.0 L10.9,9.6 L9.1,10.2 L8.5,12.0 L7.9,10.2 L6.1,9.6 L7.9,9.0 Z" />
+ </vector>
+-
+diff --git a/res/drawable/ic_homepage_search.xml b/res/drawable/ic_homepage_search.xml
+index 3895b6b..d5bb845 100644
+--- a/res/drawable/ic_homepage_search.xml
++++ b/res/drawable/ic_homepage_search.xml
+@@ -1,27 +1,13 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2019 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
+-        android:viewportWidth="24"
+-        android:viewportHeight="24"
+-        android:tint="?android:attr/colorAccent">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+-        android:fillColor="#FF000000"
+-        android:pathData="M20.49,19l-5.73,-5.73C15.53,12.2 16,10.91 16,9.5C16,5.91 13.09,3 9.5,3S3,5.91 3,9.5C3,13.09 5.91,16 9.5,16c1.41,0 2.7,-0.47 3.77,-1.24L19,20.49L20.49,19zM5,9.5C5,7.01 7.01,5 9.5,5S14,7.01 14,9.5S11.99,14 9.5,14S5,11.99 5,9.5z"/>
++        android:fillColor="@color/md3_accent"
++        android:pathData="M15.5,14 h-0.79 l-0.28,-0.27 C15.41,12.59 16,11.11 16,9.5 C16,5.91 13.09,3 9.5,3 S3,5.91 3,9.5 C3,13.09 5.91,16 9.5,16 C11.11,16 12.59,15.41 13.73,14.43 L14,14.71 V15.5 L19,20.49 L20.49,19 L15.5,14 Z M9.5,14 C7.01,14 5,11.99 5,9.5 S7.01,5 9.5,5 S14,7.01 14,9.5 S11.99,14 9.5,14 Z" />
++    <path
++        android:fillColor="#FFF5C542"
++        android:pathData="M9.5,6.8 L10.2,8.8 L12.2,9.5 L10.2,10.2 L9.5,12.2 L8.8,10.2 L6.8,9.5 L8.8,8.8 Z" />
+ </vector>
+diff --git a/res/drawable/ic_phone_info.xml b/res/drawable/ic_phone_info.xml
+index 7aee3e8..796edc1 100644
+--- a/res/drawable/ic_phone_info.xml
++++ b/res/drawable/ic_phone_info.xml
+@@ -1,9 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+         android:fillColor="#FFFFFFFF"
+-        android:pathData="M17,1.01L7,1C5.9,1 5,1.9 5,3v18c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2V3C19,1.9 18.1,1.01 17,1.01zM17,21H7v-1h10V21zM17,18H7V6h10V18zM7,4V3h10v1H7zM11,7h2v2h-2V7zM11,11h2v6h-2V11z"/>
++        android:fillType="evenOdd"
++        android:pathData="M7.0,2.0 H17.0 C18.1,2.0 19.0,2.9 19.0,4.0 V20.0 C19.0,21.1 18.1,22.0 17.0,22.0 H7.0 C5.9,22.0 5.0,21.1 5.0,20.0 V4.0 C5.0,2.9 5.9,2.0 7.0,2.0 Z M7.0,5.0 V19.0 H17.0 V5.0 H7.0 Z" />
++    <path
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M12.0,8.2 L12.9,11.1 L15.8,12.0 L12.9,12.9 L12.0,15.8 L11.1,12.9 L8.2,12.0 L11.1,11.1 Z" />
+ </vector>
+diff --git a/res/drawable/ic_settings_accessibility.xml b/res/drawable/ic_settings_accessibility.xml
+index d5c89b9..8895f45 100644
+--- a/res/drawable/ic_settings_accessibility.xml
++++ b/res/drawable/ic_settings_accessibility.xml
+@@ -1,27 +1,13 @@
+-<!--
+-    Copyright (C) 2016 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24.0dp"
+-        android:height="24.0dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+         android:fillColor="#FFFFFFFF"
+-        android:pathData="M20.5,4c-2.61,0.7 -5.67,1 -8.5,1S6.11,4.7 3.5,4L3,6c1.86,0.5 4,0.83 6,1v13h2v-6h2v6h2V7c2,-0.17 4.14,-0.5 6,-1L20.5,4zM12,4c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2s-2,0.9 -2,2S10.9,4 12,4z"/>
++        android:pathData="M12,2.4 C13.1,2.4 14,3.3 14,4.4 C14,5.5 13.1,6.4 12,6.4 C10.9,6.4 10,5.5 10,4.4 C10,3.3 10.9,2.4 12,2.4 Z M20.5,9.0 H15.0 V21.5 H13.0 V15.5 H11.0 V21.5 H9.0 V9.0 H3.5 V7.0 H20.5 V9.0 Z" />
+     <path
+         android:fillColor="#FFFFFFFF"
+-        android:pathData="M7,24h2v-2H7V24zM11,24h2v-2h-2V24zM15,24h2v-2h-2V24z"/>
++        android:pathData="M5.4,11.6 L6.0,13.4 L7.8,14.0 L6.0,14.6 L5.4,16.4 L4.8,14.6 L3.0,14.0 L4.8,13.4 Z M18.6,11.6 L19.2,13.4 L21.0,14.0 L19.2,14.6 L18.6,16.4 L18.0,14.6 L16.2,14.0 L18.0,13.4 Z" />
+ </vector>
+diff --git a/res/drawable/ic_settings_accounts.xml b/res/drawable/ic_settings_accounts.xml
+index 7f18286..b3f506e 100644
+--- a/res/drawable/ic_settings_accounts.xml
++++ b/res/drawable/ic_settings_accounts.xml
+@@ -1,27 +1,15 @@
+-<!--
+-    Copyright (C) 2016 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <!-- Santa hat crowning user avatar -->
+     <path
+         android:fillColor="#FFFFFFFF"
+-        android:pathData="M19,3H5C3.89,3 3,3.9 3,5v14c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V5C21,3.9 20.1,3 19,3zM19,5v10.79C16.52,14.37 13.23,14 12,14s-4.52,0.37 -7,1.79V5H19zM5,19v-0.77C6.74,16.66 10.32,16 12,16s5.26,0.66 7,2.23V19H5z"/>
++        android:pathData="M7.6,7.0 C8.4,3.6 12.6,2.2 15.6,4.2 C16.6,4.8 17.4,5.7 17.8,6.7 C15.4,6.1 13.0,6.2 10.5,6.8 Z M18.3,7.3 m-1.4,0 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0 M7.0,7.6 H16.0 C16.5,7.6 16.9,8.0 16.9,8.5 C16.9,9.0 16.5,9.4 16.0,9.4 H7.0 C6.5,9.4 6.1,9.0 6.1,8.5 C6.1,8.0 6.5,7.6 7.0,7.6 Z" />
++    <!-- User head & shoulders -->
+     <path
+         android:fillColor="#FFFFFFFF"
+-        android:pathData="M12,13c1.94,0 3.5,-1.56 3.5,-3.5C15.5,7.56 13.94,6 12,6c-1.94,0 -3.5,1.56 -3.5,3.5C8.5,11.44 10.06,13 12,13zM12,8c0.83,0 1.5,0.67 1.5,1.5c0,0.83 -0.67,1.5 -1.5,1.5c-0.83,0 -1.5,-0.67 -1.5,-1.5C10.5,8.67 11.17,8 12,8z"/>
++        android:pathData="M11.5,10.2 C9.8,10.2 8.4,11.4 8.4,12.9 C8.4,14.5 9.8,15.8 11.5,15.8 C13.2,15.8 14.6,14.5 14.6,12.9 C14.6,11.4 13.2,10.2 11.5,10.2 Z M11.5,17.2 C8.2,17.2 4.5,18.8 4.5,21.0 V22.0 H18.5 V21.0 C18.5,18.8 14.8,17.2 11.5,17.2 Z" />
+ </vector>
+diff --git a/res/drawable/ic_settings_display.xml b/res/drawable/ic_settings_display.xml
+index 7f0aacd..3621e08 100644
+--- a/res/drawable/ic_settings_display.xml
++++ b/res/drawable/ic_settings_display.xml
+@@ -1,25 +1,14 @@
+-<!--
+-    Copyright (C) 2016 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24.0dp"
+-        android:height="24.0dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0"
+-        android:tint="?android:attr/colorControlNormal">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+         android:fillColor="#FFFFFFFF"
+-        android:pathData="M20,8.69V4h-4.69L12,0.69L8.69,4H4v4.69L0.69,12L4,15.31V20h4.69L12,23.31L15.31,20H20v-4.69L23.31,12L20,8.69zM18,14.48V18h-3.52L12,20.48L9.52,18H6v-3.52L3.52,12L6,9.52V6h3.52L12,3.52L14.48,6H18v3.52L20.48,12L18,14.48zM12,17c2.76,0 5,-2.24 5,-5s-2.24,-5 -5,-5V17z"/>
++        android:fillType="evenOdd"
++        android:pathData="M12,1.6 L14.1,7.8 L19.6,4.4 L16.2,9.9 L22.4,12 L16.2,14.1 L19.6,19.6 L14.1,16.2 L12,22.4 L9.9,16.2 L4.4,19.6 L7.8,14.1 L1.6,12 L7.8,9.9 L4.4,4.4 L9.9,7.8 Z M12,8.4 C10.01,8.4 8.4,10.01 8.4,12 C8.4,13.99 10.01,15.6 12,15.6 C13.99,15.6 15.6,13.99 15.6,12 C15.6,10.01 13.99,8.4 12,8.4 Z" />
++    <path
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M12,9.6 L12.7,11.3 L14.4,12.0 L12.7,12.7 L12.0,14.4 L11.3,12.7 L9.6,12.0 L11.3,11.3 Z" />
+ </vector>
+diff --git a/res/drawable/ic_settings_location.xml b/res/drawable/ic_settings_location.xml
+index b7cfd6f..55e9596 100644
+--- a/res/drawable/ic_settings_location.xml
++++ b/res/drawable/ic_settings_location.xml
+@@ -1,27 +1,11 @@
+-<!--
+-    Copyright (C) 2016 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24.0dp"
+-        android:height="24.0dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+         android:fillColor="#FFFFFFFF"
+-        android:pathData="M12,2C8.13,2 5,5.13 5,9c0,5.25 7,13 7,13s7,-7.75 7,-13C19,5.13 15.87,2 12,2zM7,9c0,-2.76 2.24,-5 5,-5s5,2.24 5,5c0,2.88 -2.88,7.19 -5,9.88C9.92,16.21 7,11.85 7,9z"/>
+-    <path
+-        android:fillColor="#FFFFFFFF"
+-        android:pathData="M12,9m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0"/>
++        android:fillType="evenOdd"
++        android:pathData="M12,2.0 C7.86,2.0 4.5,5.36 4.5,9.5 C4.5,14.8 12,22.2 12,22.2 C12,22.2 19.5,14.8 19.5,9.5 C19.5,5.36 16.14,2.0 12,2.0 Z M12,5.0 L15.4,10.2 H13.6 L16.2,13.8 H7.8 L10.4,10.2 H8.6 Z" />
+ </vector>
+diff --git a/res/drawable/ic_settings_privacy.xml b/res/drawable/ic_settings_privacy.xml
+index fcad83a..0909875 100644
+--- a/res/drawable/ic_settings_privacy.xml
++++ b/res/drawable/ic_settings_privacy.xml
+@@ -1,31 +1,11 @@
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+     android:width="24dp"
+     android:height="24dp"
+     android:viewportWidth="24"
+     android:viewportHeight="24">
+-  <path
+-      android:fillColor="#FFFFFFFF"
+-      android:pathData="M21.25,16.5v-0.66c0,-1.13 -1.03,-2.09 -2.25,-2.09s-2.25,0.96 -2.25,2.09v0.66H16V22h6v-5.5H21.25zM19.75,16.5h-1.5v-0.66c0,-0.29 0.38,-0.59 0.75,-0.59s0.75,0.3 0.75,0.59V16.5z"/>
+-  <path
+-      android:fillColor="#FFFFFFFF"
+-      android:pathData="M12,17c-3.79,0 -7.17,-2.13 -8.82,-5.5C4.83,8.13 8.21,6 12,6s7.17,2.13 8.82,5.5H23C21.27,7.11 17,4 12,4S2.73,7.11 1,11.5C2.73,15.89 7,19 12,19c0.68,0 1.35,-0.06 2,-0.17v-2.05C13.35,16.91 12.69,17 12,17z"/>
+-  <path
+-      android:fillColor="#FFFFFFFF"
+-      android:pathData="M16.43,12.23c0.04,-0.24 0.07,-0.48 0.07,-0.73C16.5,9.02 14.48,7 12,7s-4.5,2.02 -4.5,4.5S9.52,16 12,16c0.77,0 1.48,-0.21 2.12,-0.55C14.41,14.08 15.27,12.93 16.43,12.23zM12,14.2c-1.49,0 -2.7,-1.21 -2.7,-2.7s1.21,-2.7 2.7,-2.7s2.7,1.21 2.7,2.7S13.49,14.2 12,14.2z"/>
++    <path
++        android:fillColor="#FFFFFFFF"
++        android:fillType="evenOdd"
++        android:pathData="M12,2.2 L4.0,5.6 V11.4 C4.0,16.5 7.4,21.1 12,22.4 C16.6,21.1 20.0,16.5 20.0,11.4 V5.6 L12,2.2 Z M12,6.4 L13.4,10.2 L17.2,11.6 L13.4,13.0 L12,16.8 L10.6,13.0 L6.8,11.6 L10.6,10.2 Z" />
+ </vector>
+diff --git a/res/drawable/ic_settings_security.xml b/res/drawable/ic_settings_security.xml
+index d730ac9..cb3e41b 100644
+--- a/res/drawable/ic_settings_security.xml
++++ b/res/drawable/ic_settings_security.xml
+@@ -1,28 +1,14 @@
+-<!--
+-    Copyright (C) 2016 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
+-        android:viewportHeight="24"
+-        android:viewportWidth="24"
+-        android:tint="?android:attr/colorControlNormal">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+         android:fillColor="#FFFFFFFF"
+-        android:pathData="M12,15m-2,0a2,2 0,1 1,4 0a2,2 0,1 1,-4 0"/>
++        android:fillType="evenOdd"
++        android:pathData="M12,2.0 L4.0,5.5 V11.2 C4.0,16.35 7.41,21.05 12,22.3 C16.59,21.05 20.0,16.35 20.0,11.2 V5.5 L12,2.0 Z M12,4.4 L18.0,7.0 V11.2 C18.0,15.2 15.45,18.85 12,20.0 C8.55,18.85 6.0,15.2 6.0,11.2 V7.0 L12,4.4 Z" />
+     <path
+         android:fillColor="#FFFFFFFF"
+-        android:pathData="M18.5,1C16.01,1 14,3.01 14,5.5V8H6c-1.1,0 -2,0.9 -2,2v10c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V10c0,-1.1 -0.9,-2 -2,-2h-2V5.5C16,4.12 17.12,3 18.5,3C19.88,3 21,4.12 21,5.5V6h2V5.5C23,3.01 20.99,1 18.5,1zM18,10v10H6V10H18z"/>
+-</vector>
+\ No newline at end of file
++        android:pathData="M14.5,11.0 H14.0 V9.8 C14.0,8.7 13.1,7.8 12.0,7.8 C10.9,7.8 10.0,8.7 10.0,9.8 V11.0 H9.5 C8.95,11.0 8.5,11.45 8.5,12.0 V15.5 C8.5,16.05 8.95,16.5 9.5,16.5 H14.5 C15.05,16.5 15.5,16.05 15.5,15.5 V12.0 C15.5,11.45 15.05,11.0 14.5,11.0 Z M12.8,11.0 H11.2 V9.8 C11.2,9.35 11.55,9.0 12.0,9.0 C12.45,9.0 12.8,9.35 12.8,9.8 V11.0 Z" />
++</vector>
+diff --git a/res/drawable/ic_settings_system_dashboard_white.xml b/res/drawable/ic_settings_system_dashboard_white.xml
+index 5a697d4..ecef56f 100644
+--- a/res/drawable/ic_settings_system_dashboard_white.xml
++++ b/res/drawable/ic_settings_system_dashboard_white.xml
+@@ -1,30 +1,19 @@
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24.0dp"
+-        android:height="24.0dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+-        android:fillColor="#FFFFFF"
+-        android:pathData="M11,7h2v2h-2z"/>
++        android:fillColor="#FFFFFFFF"
++        android:fillType="evenOdd"
++        android:pathData="M12,2.2 C6.59,2.2 2.2,6.59 2.2,12 C2.2,17.41 6.59,21.8 12,21.8 C17.41,21.8 21.8,17.41 21.8,12 C21.8,6.59 17.41,2.2 12,2.2 Z M12,4.4 C16.2,4.4 19.6,7.8 19.6,12 C19.6,16.2 16.2,19.6 12,19.6 C7.8,19.6 4.4,16.2 4.4,12 C4.4,7.8 7.8,4.4 12,4.4 Z" />
+     <path
+-        android:fillColor="#FFFFFF"
+-        android:pathData="M11,11h2v6h-2z"/>
++        android:strokeColor="#FFFFFFFF"
++        android:strokeWidth="1.6"
++        android:strokeLineCap="round"
++        android:pathData="M12,6.8 V17.2 M7.5,9.4 L16.5,14.6 M16.5,9.4 L7.5,14.6" />
+     <path
+-        android:fillColor="#FFFFFF"
+-        android:pathData="M12,2C6.48,2 2,6.48 2,12c0,5.52 4.48,10 10,10s10,-4.48 10,-10C22,6.48 17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8c0,-4.41 3.59,-8 8,-8s8,3.59 8,8C20,16.41 16.41,20 12,20z"/>
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M12,12 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0" />
+ </vector>
+diff --git a/res/drawable/ic_settings_wireless.xml b/res/drawable/ic_settings_wireless.xml
+index f9b4bbc..b201b18 100644
+--- a/res/drawable/ic_settings_wireless.xml
++++ b/res/drawable/ic_settings_wireless.xml
+@@ -1,25 +1,38 @@
+-<!--
+-    Copyright (C) 2016 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24.0dp"
+-        android:height="24.0dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0"
+-        android:tint="?android:attr/colorControlNormal">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <!-- Outer festive arc (level 4) -->
++    <path
++        android:strokeColor="#FFFFFFFF"
++        android:strokeAlpha="1.0"
++        android:strokeWidth="2.15"
++        android:strokeLineCap="round"
++        android:pathData="M2.6,9.5 C5.1,6.5 8.4,5.0 12.0,5.0 C15.6,5.0 18.9,6.5 21.4,9.5" />
++    <!-- Middle festive arc (level 3) -->
++    <path
++        android:strokeColor="#FFFFFFFF"
++        android:strokeAlpha="1.0"
++        android:strokeWidth="2.15"
++        android:strokeLineCap="round"
++        android:pathData="M5.4,12.5 C7.2,10.4 9.5,9.3 12.0,9.3 C14.5,9.3 16.8,10.4 18.6,12.5" />
++    <!-- Inner festive arc (level 2) -->
++    <path
++        android:strokeColor="#FFFFFFFF"
++        android:strokeAlpha="1.0"
++        android:strokeWidth="2.15"
++        android:strokeLineCap="round"
++        android:pathData="M8.3,15.4 C9.3,14.2 10.6,13.6 12.0,13.6 C13.4,13.6 14.7,14.2 15.7,15.4" />
++    <!-- 4-point Bethlehem Star base emitter (level 1) -->
++    <path
++        android:fillColor="#FFFFFFFF"
++        android:fillAlpha="1.0"
++        android:pathData="M12.0,15.8 L13.0,18.0 L15.2,19.0 L13.0,20.0 L12.0,22.2 L11.0,20.0 L8.8,19.0 L11.0,18.0 Z" />
++    <!-- Twin mini holly leaves crowning top-right of outer arc -->
+     <path
+         android:fillColor="#FFFFFFFF"
+-        android:pathData="M1,9l2,2c4.97,-4.97 13.03,-4.97 18,0l2,-2C16.93,2.93 7.08,2.93 1,9zM9,17l3,3l3,-3C13.35,15.34 10.66,15.34 9,17zM5,13l2,2c2.76,-2.76 7.24,-2.76 10,0l2,-2C15.14,9.14 8.87,9.14 5,13z"/>
++        android:fillAlpha="1.0"
++        android:pathData="M19.0,6.6 C18.2,4.6 19.8,3.2 21.1,4.4 C20.8,5.5 20.0,6.2 19.0,6.6 Z M19.4,7.0 C21.0,5.8 22.8,6.6 22.4,8.2 C21.2,8.2 20.2,7.8 19.4,7.0 Z" />
+ </vector>
+diff --git a/res/drawable/ic_storage.xml b/res/drawable/ic_storage.xml
+index 55e66c3..5a8fa57 100644
+--- a/res/drawable/ic_storage.xml
++++ b/res/drawable/ic_storage.xml
+@@ -1,25 +1,15 @@
+-<!--
+-    Copyright (C) 2017 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0"
+-        android:tint="?android:attr/colorControlNormal">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+-        android:fillColor="#FF000000"
+-        android:pathData="M3,20h18v-4H3V20zM5,17h2v2H5V17zM3,4v4h18V4H3zM7,7H5V5h2V7zM3,14h18v-4H3V14zM5,11h2v2H5V11z"/>
++        android:fillColor="#FFFFFFFF"
++        android:fillType="evenOdd"
++        android:pathData="M3.0,4.5 C3.0,3.67 3.67,3.0 4.5,3.0 H19.5 C20.33,3.0 21.0,3.67 21.0,4.5 V8.5 C21.0,9.33 20.33,10.0 19.5,10.0 H4.5 C3.67,10.0 3.0,9.33 3.0,8.5 V4.5 Z M5.2,5.6 V7.4 H7.0 V5.6 H5.2 Z M3.0,15.5 C3.0,14.67 3.67,14.0 4.5,14.0 H19.5 C20.33,14.0 21.0,14.67 21.0,15.5 V19.5 C21.0,20.33 20.33,21.0 19.5,21.0 H4.5 C3.67,21.0 3.0,20.33 3.0,19.5 V15.5 Z M5.2,16.6 V18.4 H7.0 V16.6 H5.2 Z" />
++    <!-- Centered snowflake divider -->
++    <path
++        android:fillColor="#FFFFFFFF"
++        android:pathData="M12.0,9.8 L12.75,11.25 L14.2,12.0 L12.75,12.75 L12.0,14.2 L11.25,12.75 L9.8,12.0 L11.25,11.25 Z" />
+ </vector>
+diff --git a/res/drawable/ic_volume_up_24dp.xml b/res/drawable/ic_volume_up_24dp.xml
+index 8c68c00..f6e0666 100644
+--- a/res/drawable/ic_volume_up_24dp.xml
++++ b/res/drawable/ic_volume_up_24dp.xml
+@@ -1,31 +1,15 @@
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
++<?xml version="1.0" encoding="utf-8"?>
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0">
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
+     <path
+         android:fillColor="#FFFFFFFF"
+-        android:pathData="M3,9v6h4l5,5V4L7,9H3zM10,8.83v6.34L7.83,13H5v-2h2.83L10,8.83z"/>
++        android:pathData="M11.2,4.4 C9.7,2.3 7.4,2.6 8.2,4.3 Z M11.2,4.4 C12.7,2.3 15.0,2.6 14.2,4.3 Z M11.2,5.0 C7.9,5.0 5.9,7.3 5.9,10.8 V15.0 L4.1,16.8 V17.9 H18.3 V16.8 L16.5,15.0 V10.8 C16.5,7.3 14.5,5.0 11.2,5.0 Z M11.2,21.0 C12.3,21.0 13.3,20.0 13.3,18.9 H9.1 C9.1,20.0 10.1,21.0 11.2,21.0 Z" />
+     <path
+-        android:fillColor="#FFFFFFFF"
+-        android:pathData="M16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05C15.48,15.29 16.5,13.77 16.5,12z"/>
+-    <path
+-        android:fillColor="#FFFFFFFF"
+-        android:pathData="M14,3.23v2.06c2.89,0.86 5,3.54 5,6.71c0,3.17 -2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77C21,7.72 18.01,4.14 14,3.23z"/>
++        android:strokeColor="#FFFFFFFF"
++        android:strokeWidth="1.65"
++        android:strokeLineCap="round"
++        android:pathData="M18.6,8.8 C19.8,10.2 19.8,12.6 18.6,14.0 M20.5,6.8 C22.5,9.2 22.5,13.6 20.5,16.0" />
+ </vector>
+diff --git a/res/layout-sw360dp/storage_summary_donut.xml b/res/layout-sw360dp/storage_summary_donut.xml
+index db91547..b84d04f 100644
+--- a/res/layout-sw360dp/storage_summary_donut.xml
++++ b/res/layout-sw360dp/storage_summary_donut.xml
+@@ -1,77 +1,67 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-     Copyright (C) 2018 The Android Open Source Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-
+-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:gravity="center_vertical"
+-    android:orientation="horizontal" >
++    android:paddingStart="14dp"
++    android:paddingEnd="14dp"
++    android:paddingTop="6dp"
++    android:paddingBottom="8dp">
+ 
+     <LinearLayout
+-        android:layout_width="0dp"
++        android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:layout_weight="1"
++        android:background="@drawable/nad121_hero_card_bg"
+         android:gravity="center_vertical"
+-        android:orientation="vertical"
+-        android:paddingStart="@dimen/preference_no_icon_padding_start"
+-        android:paddingEnd="@dimen/storage_summary_padding_end"
+-        android:paddingTop="32dp"
+-        android:paddingBottom="32dp" >
++        android:orientation="horizontal"
++        android:paddingStart="20dp"
++        android:paddingEnd="20dp"
++        android:paddingTop="20dp"
++        android:paddingBottom="20dp">
+ 
+-        <TextView
+-            android:id="@android:id/title"
+-            android:layout_width="match_parent"
++        <LinearLayout
++            android:layout_width="0dp"
+             android:layout_height="wrap_content"
+-            android:ellipsize="marquee"
+-            android:fadingEdge="horizontal"
+-            android:fontFamily="@*android:string/config_headlineFontFamily"
+-            android:singleLine="true"
+-            android:textAlignment="viewStart"
+-            android:textAppearance="@*android:style/TextAppearance.DeviceDefault.Display1"
+-            android:textSize="36sp" />
++            android:layout_weight="1"
++            android:gravity="center_vertical"
++            android:orientation="vertical"
++            android:paddingEnd="12dp">
+ 
+-        <TextView
+-            android:id="@android:id/summary"
+-            android:layout_width="match_parent"
+-            android:layout_height="wrap_content"
+-            android:layout_marginStart="4dp"
+-            android:layout_marginEnd="4dp"
+-            android:maxLines="10"
+-            android:paddingBottom="20dp"
+-            android:textAlignment="viewStart"
+-            android:textAppearance="@*android:style/TextAppearance.DeviceDefault.Body1" />
++            <TextView
++                android:id="@android:id/title"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:ellipsize="marquee"
++                android:fadingEdge="horizontal"
++                android:fontFamily="sans-serif-medium"
++                android:singleLine="true"
++                android:textAlignment="viewStart"
++                android:textColor="@color/md3_text_primary"
++                android:textSize="32sp" />
+ 
+-        <Button
+-            android:id="@+id/deletion_helper_button"
+-            android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
+-            android:layout_below="@android:id/summary"
+-            android:text="@string/storage_menu_free"
+-            style="@style/ActionPrimaryButton" />
+-    </LinearLayout>
++            <TextView
++                android:id="@android:id/summary"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:layout_marginTop="2dp"
++                android:maxLines="4"
++                android:paddingBottom="14dp"
++                android:textAlignment="viewStart"
++                android:textColor="@color/md3_text_secondary"
++                android:textSize="13.5sp" />
+ 
+-    <com.android.settings.widget.DonutView
+-        android:id="@+id/donut"
+-        android:layout_width="112dp"
+-        android:layout_height="112dp"
+-        android:layout_marginEnd="32dp"
+-        android:gravity="end|center_vertical"
+-        android:minWidth="58dp"
+-        android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+-        android:paddingEnd="?android:attr/listPreferredItemPaddingEnd" />
++            <Button
++                android:id="@+id/deletion_helper_button"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:text="@string/storage_menu_free"
++                style="@style/ActionPrimaryButton" />
++        </LinearLayout>
+ 
+-</LinearLayout>
++        <com.android.settings.widget.DonutView
++            android:id="@+id/donut"
++            android:layout_width="112dp"
++            android:layout_height="112dp"
++            android:gravity="end|center_vertical"
++            android:minWidth="58dp" />
++    </LinearLayout>
++</FrameLayout>
+diff --git a/res/layout/accessibility_animation.xml b/res/layout/accessibility_animation.xml
+index df9b0a0..9df10d9 100644
+--- a/res/layout/accessibility_animation.xml
++++ b/res/layout/accessibility_animation.xml
+@@ -1,32 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/accessibility_lottie"
+-        android:layout_width="match_parent"
+-        android:layout_height="150dp"
+-        android:layout_gravity="center"
+-        android:clickable="false"
+-        app:lottie_rawRes="@raw/accessibility"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/layout/account_animation.xml b/res/layout/account_animation.xml
+index 2bcb31a..bfcf2ee 100644
+--- a/res/layout/account_animation.xml
++++ b/res/layout/account_animation.xml
+@@ -1,32 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/account_lottie"
+-        android:layout_width="match_parent"
+-        android:layout_height="150dp"
+-        android:layout_gravity="center"
+-        android:clickable="false"
+-        app:lottie_rawRes="@raw/account"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/layout/battery_header.xml b/res/layout/battery_header.xml
+index dca0972..23863b1 100644
+--- a/res/layout/battery_header.xml
++++ b/res/layout/battery_header.xml
+@@ -1,59 +1,54 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2017 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
+-<LinearLayout
++<FrameLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:id="@+id/battery_entity_header"
+     android:layout_width="match_parent"
+-    android:layout_height="match_parent"
+-    android:layout_gravity="center"
+-    android:orientation="horizontal"
+-    style="@style/EntityHeader">
++    android:layout_height="wrap_content"
++    android:paddingStart="14dp"
++    android:paddingEnd="14dp"
++    android:paddingTop="6dp"
++    android:paddingBottom="8dp">
+ 
+     <LinearLayout
+-        android:layout_width="170dp"
++        android:id="@+id/battery_entity_header"
++        android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:layout_marginStart="72dp"
+-        android:layout_marginEnd="8dp"
+-        android:orientation="vertical">
+-
+-        <TextView
+-            android:id="@+id/battery_percent"
+-            android:layout_width="match_parent"
++        android:background="@drawable/nad121_hero_card_bg"
++        android:gravity="center_vertical"
++        android:orientation="horizontal"
++        android:paddingStart="22dp"
++        android:paddingEnd="22dp"
++        android:paddingTop="20dp"
++        android:paddingBottom="20dp">
++
++        <LinearLayout
++            android:layout_width="0dp"
+             android:layout_height="wrap_content"
+-            android:layout_marginTop="12dp"
+-            android:textAppearance="@style/TextAppearance.EntityHeaderTitle"
+-            android:textSize="36sp" />
+-
+-        <TextView
+-            android:id="@+id/summary1"
+-            android:layout_width="match_parent"
+-            android:layout_height="wrap_content"
+-            android:layout_marginTop="8dp"
+-            android:minLines="3"
+-            android:textAppearance="@android:style/TextAppearance.DeviceDefault.Small"/>
+-            android:textColor="?android:attr/textColorPrimary"/>
+-
++            android:layout_weight="1"
++            android:layout_marginEnd="12dp"
++            android:orientation="vertical">
++
++            <TextView
++                android:id="@+id/battery_percent"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:fontFamily="sans-serif-medium"
++                android:textColor="@color/md3_text_primary"
++                android:textSize="38sp" />
++
++            <TextView
++                android:id="@+id/summary1"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:layout_marginTop="4dp"
++                android:minLines="2"
++                android:textSize="13.5sp"
++                android:textColor="@color/md3_text_secondary" />
++        </LinearLayout>
++
++        <com.android.settings.fuelgauge.BatteryMeterView
++            android:id="@+id/battery_header_icon"
++            android:layout_width="76dp"
++            android:layout_height="76dp"
++            android:layout_gravity="center" />
+     </LinearLayout>
+-
+-    <com.android.settings.fuelgauge.BatteryMeterView
+-        android:id="@+id/battery_header_icon"
+-        android:layout_width="match_parent"
+-        android:layout_height="@dimen/battery_meter_height"
+-        android:layout_gravity="center"/>
+-
+-</LinearLayout>
+\ No newline at end of file
++</FrameLayout>
+diff --git a/res/layout/bluetooth_animation.xml b/res/layout/bluetooth_animation.xml
+index 997e7bc..bfd0e67 100644
+--- a/res/layout/bluetooth_animation.xml
++++ b/res/layout/bluetooth_animation.xml
+@@ -1,32 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout 
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/bt_connection"
+-        android:layout_width="match_parent"
+-        android:layout_height="200dp"
+-        android:layout_gravity="center"
+-        android:clickable="false"
+-        app:lottie_rawRes="@raw/connected_devices"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/layout/card_preference_layout.xml b/res/layout/card_preference_layout.xml
+index bcaeb86..aeef459 100644
+--- a/res/layout/card_preference_layout.xml
++++ b/res/layout/card_preference_layout.xml
+@@ -1,34 +1,12 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2019 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
+ <FrameLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
++    android:id="@+id/container"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content">
+-    <com.google.android.material.card.MaterialCardView
+-        android:id="@+id/container"
++    android:layout_height="wrap_content"
++    android:background="@android:color/transparent">
++    <include
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:layout_margin="8dp"
+-        style="@style/ContextualCardStyle">
+-        <include
+-            android:layout_width="match_parent"
+-            android:layout_height="wrap_content"
+-            android:layout_marginStart="-8dp"
+-            layout="@layout/preference_material" />
+-    </com.google.android.material.card.MaterialCardView>
++        layout="@layout/preference_material" />
+ </FrameLayout>
+diff --git a/res/layout/display_animation.xml b/res/layout/display_animation.xml
+index 2e9668e..2b73c63 100644
+--- a/res/layout/display_animation.xml
++++ b/res/layout/display_animation.xml
+@@ -1,32 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/display_lottie"
+-        android:layout_width="match_parent"
+-        android:layout_height="150dp"
+-        android:layout_gravity="center"
+-        android:clickable="false"
+-        app:lottie_rawRes="@raw/display"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/layout/location_animation.xml b/res/layout/location_animation.xml
+index a3cb7bb..cca1f16 100644
+--- a/res/layout/location_animation.xml
++++ b/res/layout/location_animation.xml
+@@ -1,32 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/location_lottie"
+-        android:layout_width="match_parent"
+-        android:layout_height="200dp"
+-        android:layout_gravity="center"
+-        android:clickable="false"
+-        app:lottie_rawRes="@raw/location"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/layout/logo_nad.xml b/res/layout/logo_nad.xml
+index 59574de..3b01571 100644
+--- a/res/layout/logo_nad.xml
++++ b/res/layout/logo_nad.xml
+@@ -1,27 +1,223 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright (C) 2020 Nusantara ROM
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-          http://www.apache.org/licenses/LICENSE-2.0
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+ <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:gravity="center"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:orientation="vertical"
++    android:background="@color/md3_surface_bg"
++    android:paddingStart="14dp"
++    android:paddingEnd="14dp"
++    android:paddingTop="8dp"
++    android:paddingBottom="10dp">
++
++    <!-- Authentic Nusantara 5.8 User Profile Header (nad_user_profile.xml) -->
++    <LinearLayout
++        android:id="@+id/about_hero_card"
+         android:layout_width="match_parent"
+-        android:layout_height="wrap_content">
+-
+-        <ImageView
+-            android:layout_width="match_parent"
+-            android:layout_height="195dp"
+-            android:src="@drawable/logo_nad"
+-            android:adjustViewBounds="true"
+-            android:scaleType="centerInside"
+-            android:layout_marginTop="10dp"
+-            android:layout_marginBottom="10dp" />
+-
+-</LinearLayout> 
++        android:layout_height="wrap_content"
++        android:orientation="horizontal"
++        android:gravity="center_vertical"
++        android:background="@drawable/nad121_hero_card_bg"
++        android:clickable="true"
++        android:focusable="true"
++        android:padding="18dp"
++        android:layout_marginBottom="10dp">
++
++        <FrameLayout
++            android:layout_width="92dp"
++            android:layout_height="108dp"
++            android:layout_marginEnd="18dp"
++            android:background="@drawable/nad58_icon_pill">
++
++            <ImageView
++                android:layout_width="60dp"
++                android:layout_height="60dp"
++                android:layout_gravity="center"
++                android:scaleType="fitCenter"
++                android:src="@drawable/nad58_ic_wings_xmas" />
++        </FrameLayout>
++
++        <LinearLayout
++            android:layout_width="0dp"
++            android:layout_height="wrap_content"
++            android:layout_weight="1"
++            android:orientation="vertical">
++
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:text="Nusantara 5.8"
++                android:textColor="@color/md3_text_primary"
++                android:textSize="23sp"
++                android:fontFamily="sans-serif-medium" />
++
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_marginTop="2dp"
++                android:text="Tangkuban Perahu • LTS"
++                android:textColor="#FFFDE047"
++                android:textSize="14sp"
++                android:fontFamily="sans-serif-medium" />
++
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_marginTop="6dp"
++                android:text="Maintainer @admsoloraya • Tap for profile"
++                android:textColor="@color/md3_text_secondary"
++                android:textSize="12.5sp" />
++        </LinearLayout>
++    </LinearLayout>
++
++    <!-- Nusantara 5.8 2x2 Spec Grid -->
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:orientation="horizontal"
++        android:layout_marginBottom="8dp">
++
++        <LinearLayout
++            android:id="@+id/about_tile_maintainer"
++            android:layout_width="0dp"
++            android:layout_height="wrap_content"
++            android:layout_weight="1"
++            android:layout_marginEnd="4dp"
++            android:background="@drawable/nad121_tile_card_bg"
++            android:clickable="true"
++            android:focusable="true"
++            android:orientation="vertical"
++            android:padding="14dp">
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:text="Maintainer"
++                android:textSize="12sp"
++                android:fontFamily="sans-serif-medium"
++                android:textColor="@color/md3_accent" />
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_marginTop="4dp"
++                android:text="@string/maintainer_name"
++                android:textSize="15sp"
++                android:fontFamily="sans-serif-medium"
++                android:textColor="@color/md3_text_primary" />
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:text="Solo Raya • Changelog"
++                android:textSize="12sp"
++                android:textColor="@color/md3_text_secondary" />
++        </LinearLayout>
++
++        <LinearLayout
++            android:id="@+id/about_tile_device"
++            android:layout_width="0dp"
++            android:layout_height="wrap_content"
++            android:layout_weight="1"
++            android:layout_marginStart="4dp"
++            android:background="@drawable/nad121_tile_card_bg"
++            android:clickable="true"
++            android:focusable="true"
++            android:orientation="vertical"
++            android:padding="14dp">
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:text="Device"
++                android:textSize="12sp"
++                android:fontFamily="sans-serif-medium"
++                android:textColor="@color/md3_accent" />
++            <TextView
++                android:id="@+id/about_device_model"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_marginTop="4dp"
++                android:text="Redmi Note 7"
++                android:textSize="15sp"
++                android:fontFamily="sans-serif-medium"
++                android:textColor="@color/md3_text_primary" />
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:text="lavender • sdm660"
++                android:textSize="12sp"
++                android:textColor="@color/md3_text_secondary" />
++        </LinearLayout>
++    </LinearLayout>
++
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:orientation="horizontal">
++
++        <LinearLayout
++            android:id="@+id/about_tile_kernel"
++            android:layout_width="0dp"
++            android:layout_height="wrap_content"
++            android:layout_weight="1"
++            android:layout_marginEnd="4dp"
++            android:background="@drawable/nad121_tile_card_bg"
++            android:clickable="true"
++            android:focusable="true"
++            android:orientation="vertical"
++            android:padding="14dp">
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:text="Kernel &amp; Build"
++                android:textSize="12sp"
++                android:fontFamily="sans-serif-medium"
++                android:textColor="@color/md3_accent" />
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_marginTop="4dp"
++                android:text="Linux 4.4.247"
++                android:textSize="15sp"
++                android:fontFamily="sans-serif-medium"
++                android:textColor="@color/md3_text_primary" />
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:text="BakaSU • Enforcing"
++                android:textSize="12sp"
++                android:textColor="@color/md3_text_secondary" />
++        </LinearLayout>
++
++        <LinearLayout
++            android:id="@+id/about_tile_stealth"
++            android:layout_width="0dp"
++            android:layout_height="wrap_content"
++            android:layout_weight="1"
++            android:layout_marginStart="4dp"
++            android:background="@drawable/nad121_stealth_card_bg"
++            android:clickable="true"
++            android:focusable="true"
++            android:orientation="vertical"
++            android:padding="14dp">
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:text="Stealth Engine"
++                android:textSize="12sp"
++                android:fontFamily="sans-serif-medium"
++                android:textColor="@color/md3_accent_stealth" />
++            <TextView
++                android:id="@+id/about_stealth_status"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:layout_marginTop="4dp"
++                android:text="Active (v39)"
++                android:textSize="15sp"
++                android:fontFamily="sans-serif-medium"
++                android:textColor="@color/md3_text_primary" />
++            <TextView
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:text="5,284 profiles ready"
++                android:textSize="12sp"
++                android:textColor="@color/md3_text_secondary" />
++        </LinearLayout>
++    </LinearLayout>
++</LinearLayout>
+diff --git a/res/layout/notification_animation.xml b/res/layout/notification_animation.xml
+index b83517b..276550f 100644
+--- a/res/layout/notification_animation.xml
++++ b/res/layout/notification_animation.xml
+@@ -1,32 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/notification_lottie"
+-        android:layout_width="match_parent"
+-        android:layout_height="150dp"
+-        android:layout_gravity="center"
+-        android:clickable="false"
+-        app:lottie_rawRes="@raw/notification"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/layout/preference.xml b/res/layout/preference.xml
+index 195671b..00448f3 100644
+--- a/res/layout/preference.xml
++++ b/res/layout/preference.xml
+@@ -19,9 +19,9 @@
+     android:layout_height="wrap_content"
+     android:minHeight="?android:attr/listPreferredItemHeightSmall"
+     android:gravity="center_vertical"
+-    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+-    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-    android:background="?android:attr/selectableItemBackground">
++    android:paddingStart="24dp"
++    android:paddingEnd="24dp"
++    android:background="@drawable/md3_pref_card_bg">
+ 
+     <RelativeLayout
+         android:layout_width="wrap_content"
+diff --git a/res/layout/preference_material.xml b/res/layout/preference_material.xml
+index 786224e..c94d730 100644
+--- a/res/layout/preference_material.xml
++++ b/res/layout/preference_material.xml
+@@ -14,16 +14,16 @@
+ 
+ <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:gravity="center_vertical"
+-    android:background="?android:attr/selectableItemBackground"
+-    android:paddingLeft="?android:attr/listPreferredItemPaddingLeft"
+-    android:paddingRight="?android:attr/listPreferredItemPaddingRight"
++    android:background="@drawable/md3_pref_card_bg"
++    android:paddingLeft="24dp"
++    android:paddingRight="24dp"
+     android:clipToPadding="false"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+     android:baselineAligned="false"
+     android:minHeight="?android:attr/listPreferredItemHeightSmall"
+-    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+-    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd">
++    android:paddingStart="24dp"
++    android:paddingEnd="24dp">
+     <include layout="@layout/image_frame" />
+ 
+     <RelativeLayout
+diff --git a/res/layout/preference_material_settings.xml b/res/layout/preference_material_settings.xml
+index 786224e..c94d730 100644
+--- a/res/layout/preference_material_settings.xml
++++ b/res/layout/preference_material_settings.xml
+@@ -14,16 +14,16 @@
+ 
+ <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:gravity="center_vertical"
+-    android:background="?android:attr/selectableItemBackground"
+-    android:paddingLeft="?android:attr/listPreferredItemPaddingLeft"
+-    android:paddingRight="?android:attr/listPreferredItemPaddingRight"
++    android:background="@drawable/md3_pref_card_bg"
++    android:paddingLeft="24dp"
++    android:paddingRight="24dp"
+     android:clipToPadding="false"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+     android:baselineAligned="false"
+     android:minHeight="?android:attr/listPreferredItemHeightSmall"
+-    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+-    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd">
++    android:paddingStart="24dp"
++    android:paddingEnd="24dp">
+     <include layout="@layout/image_frame" />
+ 
+     <RelativeLayout
+diff --git a/res/layout/privacy_animation.xml b/res/layout/privacy_animation.xml
+index c10061c..169c12c 100644
+--- a/res/layout/privacy_animation.xml
++++ b/res/layout/privacy_animation.xml
+@@ -1,32 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/privacy_lottie"
+-        android:layout_width="match_parent"
+-        android:layout_height="170dp"
+-        android:layout_gravity="center"
+-        android:clickable="false"
+-        app:lottie_rawRes="@raw/privacy"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/layout/security_animation.xml b/res/layout/security_animation.xml
+index cb7b21b..823b050 100644
+--- a/res/layout/security_animation.xml
++++ b/res/layout/security_animation.xml
+@@ -1,32 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/security_lottie"
+-        android:layout_width="match_parent"
+-        android:layout_height="150dp"
+-        android:layout_gravity="center"
+-        android:clickable="false"
+-        app:lottie_rawRes="@raw/security"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/layout/settings_base_layout.xml b/res/layout/settings_base_layout.xml
+index 7b1ceed..202a63e 100644
+--- a/res/layout/settings_base_layout.xml
++++ b/res/layout/settings_base_layout.xml
+@@ -1,36 +1,52 @@
+-<!--
+-    Copyright (C) 2018 The Android Open Source Project
+-
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-
+-         http://www.apache.org/licenses/LICENSE-2.0
+-
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<!-- The main content view -->
++<?xml version="1.0" encoding="utf-8"?>
+ <LinearLayout
+     android:id="@+id/content_parent"
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
++    android:background="@color/md3_surface_header"
+     android:fitsSystemWindows="true"
+     android:orientation="vertical">
+-    <Toolbar
+-        android:id="@+id/action_bar"
+-        style="?android:attr/actionBarStyle"
++
++    <!-- Authentic Nusantara 5.8 Tonal Sage Header + Big 30sp Title -->
++    <LinearLayout
++        android:id="@+id/nad58_header_wrap"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:outlineProvider="none"
+-        android:theme="?android:attr/actionBarTheme"
+-        android:navigationContentDescription="@*android:string/action_bar_up_description" />
++        android:background="@color/md3_surface_header"
++        android:orientation="vertical">
++
++        <Toolbar
++            android:id="@+id/action_bar"
++            style="?android:attr/actionBarStyle"
++            android:layout_width="match_parent"
++            android:layout_height="52dp"
++            android:background="@android:color/transparent"
++            android:outlineProvider="none"
++            android:theme="?android:attr/actionBarTheme"
++            android:navigationContentDescription="@*android:string/action_bar_up_description" />
++
++        <TextView
++            android:id="@+id/nad58_page_title"
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:paddingStart="24dp"
++            android:paddingEnd="24dp"
++            android:paddingTop="0dp"
++            android:paddingBottom="16dp"
++            android:textSize="30sp"
++            android:fontFamily="sans-serif-medium"
++            android:textColor="@color/md3_text_primary"
++            android:singleLine="true"
++            android:ellipsize="end" />
++    </LinearLayout>
++
++    <!-- Authentic Nusantara 5.8 Curved 28dp Top Arch Content Sheet -->
+     <FrameLayout
+         android:id="@+id/content_frame"
+         android:layout_width="match_parent"
+-        android:layout_height="match_parent"/>
++        android:layout_height="0dp"
++        android:layout_weight="1"
++        android:background="@drawable/nad58_sheet_bg"
++        android:paddingTop="8dp" />
+ </LinearLayout>
+diff --git a/res/layout/settings_homepage_container.xml b/res/layout/settings_homepage_container.xml
+index d6c4aef..9f792b0 100644
+--- a/res/layout/settings_homepage_container.xml
++++ b/res/layout/settings_homepage_container.xml
+@@ -1,24 +1,9 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-     Copyright (C) 2018 The Android Open Source Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-
+ <androidx.coordinatorlayout.widget.CoordinatorLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/settings_homepage_container"
++    android:background="@color/md3_surface_bg"
+     android:fitsSystemWindows="true"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent">
+@@ -34,28 +19,225 @@
+             android:layout_width="match_parent"
+             android:layout_height="wrap_content"
+             android:orientation="vertical"
++            android:paddingBottom="40dp"
+             android:descendantFocusability="blocksDescendants">
+ 
++            <!-- AUTHENTIC NUSANTARA 5.8 TOP MENU (nad_top_menu.xml) -->
++            <LinearLayout
++                android:id="@+id/nad121_top_bento"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:orientation="vertical"
++                android:paddingStart="16dp"
++                android:paddingEnd="16dp"
++                android:paddingTop="8dp"
++                android:paddingBottom="2dp">
++
++                <!-- Top Row: NusantaraWings (nad58_bg_top) -->
++                <LinearLayout
++                    android:id="@+id/nad_card_wings"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content"
++                    android:background="@drawable/nad58_bg_top"
++                    android:clickable="true"
++                    android:focusable="true"
++                    android:gravity="start|center_vertical"
++                    android:minHeight="80dp"
++                    android:orientation="horizontal"
++                    android:paddingStart="16dp"
++                    android:paddingEnd="18dp"
++                    android:paddingTop="14dp"
++                    android:paddingBottom="14dp"
++                    android:layout_marginBottom="3dp">
++
++                    <FrameLayout
++                        android:layout_width="52dp"
++                        android:layout_height="52dp"
++                        android:layout_marginEnd="16dp"
++                        android:background="@drawable/nad58_icon_pill">
++                        <ImageView
++                            android:layout_width="36dp"
++                            android:layout_height="36dp"
++                            android:layout_gravity="center"
++                            android:scaleType="fitCenter"
++                            android:src="@drawable/nad58_ic_wings_xmas" />
++                    </FrameLayout>
++
++                    <LinearLayout
++                        android:layout_width="0dp"
++                        android:layout_height="wrap_content"
++                        android:layout_weight="1"
++                        android:orientation="vertical">
++                        <TextView
++                            android:layout_width="wrap_content"
++                            android:layout_height="wrap_content"
++                            android:text="NusantaraWings"
++                            android:textSize="17sp"
++                            android:fontFamily="sans-serif-medium"
++                            android:textColor="@color/md3_text_primary" />
++                        <TextView
++                            android:layout_width="wrap_content"
++                            android:layout_height="wrap_content"
++                            android:layout_marginTop="2dp"
++                            android:text="Nusantara 5.8 UI • Maintainer @admsoloraya"
++                            android:textSize="13sp"
++                            android:textColor="@color/md3_text_secondary" />
++                    </LinearLayout>
++                </LinearLayout>
++
++                <!-- Middle Row: Stealth Profiles (nad58_bg_middle) -->
++                <LinearLayout
++                    android:id="@+id/nad_card_stealth"
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content"
++                    android:background="@drawable/nad58_bg_middle"
++                    android:clickable="true"
++                    android:focusable="true"
++                    android:gravity="start|center_vertical"
++                    android:minHeight="76dp"
++                    android:orientation="horizontal"
++                    android:paddingStart="16dp"
++                    android:paddingEnd="18dp"
++                    android:paddingTop="12dp"
++                    android:paddingBottom="12dp"
++                    android:layout_marginBottom="3dp">
++
++                    <FrameLayout
++                        android:layout_width="52dp"
++                        android:layout_height="52dp"
++                        android:layout_marginEnd="16dp"
++                        android:background="@drawable/nad58_icon_pill_stealth">
++                        <ImageView
++                            android:layout_width="24dp"
++                            android:layout_height="24dp"
++                            android:layout_gravity="center"
++                            android:tint="@color/md3_on_accent"
++                            android:src="@drawable/ic_settings_privacy" />
++                    </FrameLayout>
++
++                    <LinearLayout
++                        android:layout_width="0dp"
++                        android:layout_height="wrap_content"
++                        android:layout_weight="1"
++                        android:orientation="vertical">
++                        <TextView
++                            android:layout_width="wrap_content"
++                            android:layout_height="wrap_content"
++                            android:text="Stealth Profiles"
++                            android:textSize="16.5sp"
++                            android:fontFamily="sans-serif-medium"
++                            android:textColor="@color/md3_text_primary" />
++                        <TextView
++                            android:layout_width="wrap_content"
++                            android:layout_height="wrap_content"
++                            android:layout_marginTop="2dp"
++                            android:text="Isolated IDs, KeyStore &amp; 5,284 profiles"
++                            android:textSize="13sp"
++                            android:textColor="@color/md3_text_secondary" />
++                    </LinearLayout>
++                </LinearLayout>
++
++                <!-- Bottom Split Row: About phone + System (nad58_bg_bottom_left & right) -->
++                <LinearLayout
++                    android:layout_width="match_parent"
++                    android:layout_height="wrap_content"
++                    android:orientation="horizontal"
++                    android:baselineAligned="false">
++
++                    <LinearLayout
++                        android:id="@+id/nad_card_about"
++                        android:layout_width="0dp"
++                        android:layout_height="wrap_content"
++                        android:layout_weight="1"
++                        android:layout_marginEnd="1.5dp"
++                        android:background="@drawable/nad58_bg_bottom_left"
++                        android:clickable="true"
++                        android:focusable="true"
++                        android:gravity="center_vertical"
++                        android:minHeight="58dp"
++                        android:orientation="horizontal"
++                        android:paddingStart="18dp"
++                        android:paddingEnd="16dp"
++                        android:paddingTop="14dp"
++                        android:paddingBottom="14dp">
++
++                        <TextView
++                            android:layout_width="0dp"
++                            android:layout_height="wrap_content"
++                            android:layout_weight="1"
++                            android:singleLine="true"
++                            android:ellipsize="end"
++                            android:text="@string/about_settings"
++                            android:textSize="14.5sp"
++                            android:fontFamily="sans-serif-medium"
++                            android:textColor="@color/md3_text_primary" />
++
++                        <ImageView
++                            android:layout_width="22dp"
++                            android:layout_height="22dp"
++                            android:tint="@color/md3_accent"
++                            android:src="@drawable/ic_phone_info" />
++                    </LinearLayout>
++
++                    <LinearLayout
++                        android:id="@+id/nad_card_system"
++                        android:layout_width="0dp"
++                        android:layout_height="wrap_content"
++                        android:layout_weight="1"
++                        android:layout_marginStart="1.5dp"
++                        android:background="@drawable/nad58_bg_bottom_right"
++                        android:clickable="true"
++                        android:focusable="true"
++                        android:gravity="center_vertical"
++                        android:minHeight="58dp"
++                        android:orientation="horizontal"
++                        android:paddingStart="18dp"
++                        android:paddingEnd="16dp"
++                        android:paddingTop="14dp"
++                        android:paddingBottom="14dp">
++
++                        <TextView
++                            android:layout_width="0dp"
++                            android:layout_height="wrap_content"
++                            android:layout_weight="1"
++                            android:singleLine="true"
++                            android:ellipsize="end"
++                            android:text="@string/header_category_system"
++                            android:textSize="14.5sp"
++                            android:fontFamily="sans-serif-medium"
++                            android:textColor="@color/md3_text_primary" />
++
++                        <ImageView
++                            android:layout_width="22dp"
++                            android:layout_height="22dp"
++                            android:tint="@color/md3_accent"
++                            android:src="@drawable/ic_settings_system_dashboard_white" />
++                    </LinearLayout>
++                </LinearLayout>
++            </LinearLayout>
++
+             <FrameLayout
+                 android:id="@+id/contextual_cards_content"
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+-                android:layout_marginStart="@dimen/contextual_card_side_margin"
+-                android:layout_marginEnd="@dimen/contextual_card_side_margin"/>
++                android:layout_marginStart="16dp"
++                android:layout_marginEnd="16dp"/>
+ 
++            <!-- Authentic Nusantara 5.8 Segmented Cards List -->
+             <FrameLayout
+                 android:id="@+id/main_content"
+                 android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+                 android:animateLayoutChanges="true"
+-                android:background="?android:attr/windowBackground"/>
+-
++                android:background="@android:color/transparent"/>
+         </LinearLayout>
+     </androidx.core.widget.NestedScrollView>
+ 
+     <com.google.android.material.appbar.AppBarLayout
+         android:layout_width="match_parent"
+-        android:layout_height="wrap_content">
++        android:layout_height="wrap_content"
++        android:background="@color/md3_surface_bg"
++        app:elevation="0dp">
+         <include layout="@layout/search_bar"/>
+     </com.google.android.material.appbar.AppBarLayout>
+ </androidx.coordinatorlayout.widget.CoordinatorLayout>
+diff --git a/res/layout/sound_animation.xml b/res/layout/sound_animation.xml
+index 1e507f7..22de696 100644
+--- a/res/layout/sound_animation.xml
++++ b/res/layout/sound_animation.xml
+@@ -1,32 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/sound_lottie"
+-        android:layout_width="match_parent"
+-        android:layout_height="150dp"
+-        android:layout_gravity="center"
+-        android:clickable="false"
+-        app:lottie_rawRes="@raw/sound"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/layout/storage_animation.xml b/res/layout/storage_animation.xml
+index 6d1af38..b60f07f 100644
+--- a/res/layout/storage_animation.xml
++++ b/res/layout/storage_animation.xml
+@@ -1,32 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/storage_lottie"
+-        android:layout_width="match_parent"
+-        android:layout_height="150dp"
+-        android:layout_gravity="center"
+-        android:clickable="false"
+-        app:lottie_rawRes="@raw/storage"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/layout/storage_item.xml b/res/layout/storage_item.xml
+index cefb399..0f137e3 100644
+--- a/res/layout/storage_item.xml
++++ b/res/layout/storage_item.xml
+@@ -1,91 +1,81 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright (C) 2015 The Android Open Source Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-
+ <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+-              android:layout_width="match_parent"
+-              android:layout_height="wrap_content"
+-              android:orientation="vertical"
+-              android:minHeight="?android:attr/listPreferredItemHeightSmall"
+-              android:gravity="center_vertical"
+-              android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-              android:paddingTop="14dp"
+-              android:paddingBottom="14dp"
+-              android:background="?android:attr/selectableItemBackground"
+-              android:clipToPadding="false">
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:orientation="vertical"
++    android:background="@android:color/transparent"
++    android:paddingStart="14dp"
++    android:paddingEnd="14dp"
++    android:paddingTop="4dp"
++    android:paddingBottom="4dp"
++    android:clipToPadding="false">
+ 
+     <LinearLayout
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
++        android:background="@drawable/md3_pref_card_bg"
+         android:gravity="center_vertical"
++        android:minHeight="68dp"
+         android:orientation="horizontal"
+-        android:clipToPadding="false"
+-        android:paddingStart="?android:attr/listPreferredItemPaddingStart">
++        android:paddingStart="16dp"
++        android:paddingEnd="18dp"
++        android:paddingTop="12dp"
++        android:paddingBottom="12dp">
+ 
+         <LinearLayout
+             android:id="@+id/icon_frame"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+             android:gravity="start|center_vertical"
+-            android:minWidth="56dp"
++            android:minWidth="44dp"
+             android:orientation="horizontal"
+-            android:paddingTop="4dp"
+-            android:paddingBottom="4dp">
+-            <com.android.internal.widget.PreferenceImageView
++            android:paddingEnd="12dp">
++            <ImageView
+                 android:id="@android:id/icon"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:maxWidth="24dp"
+-                android:maxHeight="24dp"/>
++                android:layout_width="24dp"
++                android:layout_height="24dp"
++                android:tint="@color/md3_accent" />
+         </LinearLayout>
+ 
+-        <RelativeLayout
+-            android:layout_width="match_parent"
++        <LinearLayout
++            android:layout_width="0dp"
+             android:layout_height="wrap_content"
+-            android:gravity="center_vertical" >
++            android:layout_weight="1"
++            android:orientation="vertical">
+ 
+-            <TextView
+-                android:id="@android:id/title"
+-                android:layout_width="wrap_content"
++            <LinearLayout
++                android:layout_width="match_parent"
+                 android:layout_height="wrap_content"
+-                android:singleLine="true"
+-                android:textAppearance="@*android:style/TextAppearance.DeviceDefault.Subhead"
+-                android:textAlignment="viewStart"
+-                android:ellipsize="marquee"
+-                android:fadingEdge="horizontal" />
++                android:gravity="center_vertical"
++                android:orientation="horizontal">
+ 
+-            <TextView
+-                android:id="@android:id/summary"
+-                android:layout_width="wrap_content"
+-                android:layout_height="wrap_content"
+-                android:textAlignment="viewStart"
+-                android:textAppearance="@*android:style/TextAppearance.DeviceDefault.Body1"
+-                android:textColor="?android:attr/textColorSecondary"
+-                android:maxLines="10"
+-                android:layout_alignParentEnd="true"/>
++                <TextView
++                    android:id="@android:id/title"
++                    android:layout_width="0dp"
++                    android:layout_height="wrap_content"
++                    android:layout_weight="1"
++                    android:singleLine="true"
++                    android:ellipsize="marquee"
++                    android:textSize="15.5sp"
++                    android:fontFamily="sans-serif-medium"
++                    android:textColor="@color/md3_text_primary" />
++
++                <TextView
++                    android:id="@android:id/summary"
++                    android:layout_width="wrap_content"
++                    android:layout_height="wrap_content"
++                    android:paddingStart="8dp"
++                    android:textSize="13.5sp"
++                    android:textColor="@color/md3_text_secondary" />
++            </LinearLayout>
+ 
+             <ProgressBar
+                 android:id="@android:id/progress"
++                style="?android:attr/progressBarStyleHorizontal"
+                 android:layout_width="match_parent"
+-                android:layout_height="8dp"
+-                android:layout_marginTop="12dp"
+-                android:layout_marginBottom="4dp"
+-                android:max="100"
+-                android:layout_below="@android:id/title"
+-                android:layout_alignStart="@android:id/title"
+-                style="?android:attr/progressBarStyleHorizontal" />
+-        </RelativeLayout>
++                android:layout_height="6dp"
++                android:layout_marginTop="8dp"
++                android:max="100" />
++        </LinearLayout>
+     </LinearLayout>
+ </LinearLayout>
+diff --git a/res/layout/storage_summary_donut.xml b/res/layout/storage_summary_donut.xml
+index 88f5b36..b84d04f 100644
+--- a/res/layout/storage_summary_donut.xml
++++ b/res/layout/storage_summary_donut.xml
+@@ -1,62 +1,67 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright (C) 2016 The Android Open Source Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-
+-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="vertical"
+-    android:paddingTop="32dp"
+-    android:paddingBottom="32dp" >
++    android:paddingStart="14dp"
++    android:paddingEnd="14dp"
++    android:paddingTop="6dp"
++    android:paddingBottom="8dp">
+ 
+-    <TextView
+-        android:id="@android:id/title"
++    <LinearLayout
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:ellipsize="marquee"
+-        android:fadingEdge="horizontal"
+-        android:fontFamily="@*android:string/config_headlineFontFamily"
+-        android:singleLine="true"
+-        android:textAlignment="center"
+-        android:textAppearance="@*android:style/TextAppearance.DeviceDefault.Display1"
+-        android:textSize="36sp" />
++        android:background="@drawable/nad121_hero_card_bg"
++        android:gravity="center_vertical"
++        android:orientation="horizontal"
++        android:paddingStart="20dp"
++        android:paddingEnd="20dp"
++        android:paddingTop="20dp"
++        android:paddingBottom="20dp">
+ 
+-    <TextView
+-        android:id="@android:id/summary"
+-        android:layout_width="match_parent"
+-        android:layout_height="wrap_content"
+-        android:layout_marginStart="4dp"
+-        android:layout_marginEnd="4dp"
+-        android:maxLines="10"
+-        android:textAlignment="center"
+-        android:textAppearance="@*android:style/TextAppearance.DeviceDefault.Body1" />
++        <LinearLayout
++            android:layout_width="0dp"
++            android:layout_height="wrap_content"
++            android:layout_weight="1"
++            android:gravity="center_vertical"
++            android:orientation="vertical"
++            android:paddingEnd="12dp">
+ 
+-    <com.android.settings.widget.DonutView
+-        android:id="@+id/donut"
+-        android:layout_width="168dp"
+-        android:layout_height="168dp"
+-        android:layout_marginTop="4dp"
+-        android:layout_marginBottom="4dp"
+-        android:minWidth="58dp" />
++            <TextView
++                android:id="@android:id/title"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:ellipsize="marquee"
++                android:fadingEdge="horizontal"
++                android:fontFamily="sans-serif-medium"
++                android:singleLine="true"
++                android:textAlignment="viewStart"
++                android:textColor="@color/md3_text_primary"
++                android:textSize="32sp" />
+ 
+-    <Button
+-        android:id="@+id/deletion_helper_button"
+-        android:layout_width="wrap_content"
+-        android:layout_height="wrap_content"
+-        android:text="@string/storage_menu_free"
+-        style="@style/ActionPrimaryButton" />
++            <TextView
++                android:id="@android:id/summary"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:layout_marginTop="2dp"
++                android:maxLines="4"
++                android:paddingBottom="14dp"
++                android:textAlignment="viewStart"
++                android:textColor="@color/md3_text_secondary"
++                android:textSize="13.5sp" />
++
++            <Button
++                android:id="@+id/deletion_helper_button"
++                android:layout_width="wrap_content"
++                android:layout_height="wrap_content"
++                android:text="@string/storage_menu_free"
++                style="@style/ActionPrimaryButton" />
++        </LinearLayout>
+ 
+-</LinearLayout>
++        <com.android.settings.widget.DonutView
++            android:id="@+id/donut"
++            android:layout_width="112dp"
++            android:layout_height="112dp"
++            android:gravity="end|center_vertical"
++            android:minWidth="58dp" />
++    </LinearLayout>
++</FrameLayout>
+diff --git a/res/layout/system_animation.xml b/res/layout/system_animation.xml
+index 87b9b51..f83c42d 100644
+--- a/res/layout/system_animation.xml
++++ b/res/layout/system_animation.xml
+@@ -1,32 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:gravity="center"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/system_lottie"
+-        android:layout_width="150dp"
+-        android:layout_height="100dp"
+-        android:layout_gravity="center"
+-        android:clickable="false"
+-        app:lottie_rawRes="@raw/system"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/layout/wifi_animation.xml b/res/layout/wifi_animation.xml
+index b40fb41..8fc3d71 100644
+--- a/res/layout/wifi_animation.xml
++++ b/res/layout/wifi_animation.xml
+@@ -1,31 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-    Copyright (C) 2019-2020 The BlissRoms Project
+-    Licensed under the Apache License, Version 2.0 (the "License");
+-    you may not use this file except in compliance with the License.
+-    You may obtain a copy of the License at
+-        http://www.apache.org/licenses/LICENSE-2.0
+-    Unless required by applicable law or agreed to in writing, software
+-    distributed under the License is distributed on an "AS IS" BASIS,
+-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-    See the License for the specific language governing permissions and
+-    limitations under the License.
+--->
+-<LinearLayout 
+-    xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:app="http://schemas.android.com/apk/res-auto"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:orientation="horizontal" >
+-
+-    <com.airbnb.lottie.LottieAnimationView
++    android:layout_height="0dp"
++    android:visibility="gone">
++    <View
+         android:id="@+id/wifi_connection"
+-        android:layout_width="wrap_content"
+-        android:layout_height="150dp"
+-        android:clickable="false"
+-        android:layout_alignParentLeft="true"
+-        app:lottie_rawRes="@raw/wifi"
+-        app:lottie_loop="true"
+-        app:lottie_autoPlay="true" />
+-
+-</LinearLayout>
++        android:layout_width="0dp"
++        android:layout_height="0dp"
++        android:visibility="gone" />
++</FrameLayout>
+diff --git a/res/values-night/colors.xml b/res/values-night/colors.xml
+index 64473f1..01e895e 100644
+--- a/res/values-night/colors.xml
++++ b/res/values-night/colors.xml
+@@ -21,8 +21,8 @@
+     <color name="homepage_support_background">#3F5FBD</color>
+     <color name="homepage_card_dismissal_background">@*android:color/material_grey_900</color>
+     <color name="contextual_card_dismissal_background">@*android:color/material_grey_900</color>
+-    <color name="contextual_card_background">@*android:color/material_grey_900</color>
+-    <color name="search_bar_background">@*android:color/material_grey_800</color>
++    <color name="contextual_card_background">@color/md3_card_bg</color>
++    <color name="search_bar_background">@color/md3_search_bg</color>
+     <!-- Dialog background color -->
+     <color name="dialog_background">@*android:color/material_grey_800</color>
+     <color name="notification_importance_selection_bg">@*android:color/material_grey_800</color>
+diff --git a/res/values/colors.xml b/res/values/colors.xml
+index f932721..a056366 100644
+--- a/res/values/colors.xml
++++ b/res/values/colors.xml
+@@ -94,7 +94,7 @@
+     <color name="homepage_accessibility_background">#5011C1</color>
+     <color name="homepage_system_background">#9E9E9E</color>
+     <color name="homepage_support_background">#26459C</color>
+-    <color name="homepage_generic_icon_background">#1A73E8</color>
++    <color name="homepage_generic_icon_background">#476810</color>
+     <color name="homepage_location_background">#2EC7DC</color>
+     <color name="homepage_about_background">#6F86DA</color>
+     <color name="homepage_privacy_background">#5E97F6</color>
+@@ -137,12 +137,12 @@
+ 
+     <!-- QR code scanner colors -->
+     <color name="qr_corner_line_color">#ffdadce0</color>
+-    <color name="qr_focused_corner_line_color">#ff1a73e8</color>
++    <color name="qr_focused_corner_line_color">#ff476810</color>
+     <color name="qr_background_color">#b3ffffff</color> <!-- 70% white transparency -->
+     <!-- End of QR code scanner colors -->
+ 
+     <!-- Search bar background color -->
+-    <color name="search_bar_background">@android:color/white</color>
++    <color name="search_bar_background">@color/md3_surface_header</color>
+ 
+     <!-- Dialog background color -->
+     <color name="dialog_background">@*android:color/background_device_default_light</color>
+diff --git a/res/xml/top_level_settings.xml b/res/xml/top_level_settings.xml
+index dd28b92..caf60ef 100644
+--- a/res/xml/top_level_settings.xml
++++ b/res/xml/top_level_settings.xml
+@@ -1,158 +1,132 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!--
+-  Copyright (C) 2018 The Android Open Source Project
+-
+-  Licensed under the Apache License, Version 2.0 (the "License");
+-  you may not use this file except in compliance with the License.
+-  You may obtain a copy of the License at
+-
+-       http://www.apache.org/licenses/LICENSE-2.0
+-
+-  Unless required by applicable law or agreed to in writing, software
+-  distributed under the License is distributed on an "AS IS" BASIS,
+-  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-  See the License for the specific language governing permissions and
+-  limitations under the License.
+-  -->
+-
+ <PreferenceScreen
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:settings="http://schemas.android.com/apk/res-auto"
+     android:key="top_level_settings">
+ 
++    <!-- Group 1: Connectivity -->
+     <Preference
+         android:key="top_level_network"
++        android:layout="@layout/nad58_homepage_top"
+         android:title="@string/network_dashboard_title"
+         android:summary="@string/summary_placeholder"
+-        android:icon="@drawable/ic_homepage_network"
++        android:icon="@drawable/ic_settings_wireless"
+         android:order="-130"
+         android:fragment="com.android.settings.network.NetworkDashboardFragment"
+         settings:controller="com.android.settings.network.TopLevelNetworkEntryPreferenceController"/>
+ 
+     <Preference
+         android:key="top_level_connected_devices"
++        android:layout="@layout/nad58_homepage_bottom"
+         android:title="@string/connected_devices_dashboard_title"
+         android:summary="@string/summary_placeholder"
+-        android:icon="@drawable/ic_homepage_connected_device"
++        android:icon="@drawable/ic_devices_other"
+         android:order="-120"
+         android:fragment="com.android.settings.connecteddevice.ConnectedDeviceDashboardFragment"
+         settings:controller="com.android.settings.connecteddevice.TopLevelConnectedDevicesPreferenceController"/>
+ 
+-    <Preference
+-        android:key="top_level_dirtytweaks_settings"
+-        android:title="@string/dirtytweaks_title"
+-        android:summary="@string/dirtytweaks_summary"
+-        android:icon="@drawable/ic_settings_dirtytweaks"
+-        android:order="-110"
+-        android:fragment="com.dirtyunicorns.tweaks.DirtyTweaks"
+-        settings:controller="com.dirtyunicorns.tweaks.TopLevelEntryPreferenceController" />
+-
++    <!-- Group 2: Apps, Battery, Display, Sound, Storage -->
+     <Preference
+         android:key="top_level_apps_and_notifs"
++        android:layout="@layout/nad58_homepage_top"
+         android:title="@string/app_and_notification_dashboard_title"
+         android:summary="@string/app_and_notification_dashboard_summary"
+-        android:icon="@drawable/ic_homepage_apps"
++        android:icon="@drawable/ic_apps"
+         android:order="-100"
+         android:fragment="com.android.settings.applications.AppAndNotificationDashboardFragment"/>
+ 
+     <Preference
+         android:key="top_level_battery"
++        android:layout="@layout/nad58_homepage_middle"
+         android:title="@string/power_usage_summary_title"
+         android:summary="@string/summary_placeholder"
+-        android:icon="@drawable/ic_homepage_battery"
++        android:icon="@drawable/ic_battery_charging_full"
+         android:fragment="com.android.settings.fuelgauge.PowerUsageSummary"
+         android:order="-90"
+         settings:controller="com.android.settings.fuelgauge.TopLevelBatteryPreferenceController"/>
+ 
+     <Preference
+         android:key="top_level_display"
++        android:layout="@layout/nad58_homepage_middle"
+         android:title="@string/display_settings"
+         android:summary="@string/summary_placeholder"
+-        android:icon="@drawable/ic_homepage_display"
++        android:icon="@drawable/ic_settings_display"
+         android:order="-80"
+         android:fragment="com.android.settings.DisplaySettings"
+         settings:controller="com.android.settings.display.TopLevelDisplayPreferenceController"/>
+ 
+     <Preference
+         android:key="top_level_sound"
++        android:layout="@layout/nad58_homepage_middle"
+         android:title="@string/sound_settings"
+         android:summary="@string/sound_dashboard_summary"
+-        android:icon="@drawable/ic_homepage_sound"
++        android:icon="@drawable/ic_volume_up_24dp"
+         android:order="-70"
+         android:fragment="com.android.settings.notification.SoundSettings"/>
+ 
+     <Preference
+         android:key="top_level_storage"
++        android:layout="@layout/nad58_homepage_bottom"
+         android:title="@string/storage_settings"
+         android:summary="@string/summary_placeholder"
+-        android:icon="@drawable/ic_homepage_storage"
++        android:icon="@drawable/ic_storage"
+         android:order="-60"
+         android:fragment="com.android.settings.deviceinfo.StorageSettings"
+         settings:controller="com.android.settings.deviceinfo.TopLevelStoragePreferenceController"/>
+ 
++    <!-- Group 3: Privacy, Location, Security, Accounts, Accessibility -->
+     <Preference
+         android:key="top_level_privacy"
++        android:layout="@layout/nad58_homepage_top"
+         android:title="@string/privacy_dashboard_title"
+         android:summary="@string/privacy_dashboard_summary"
+-        android:icon="@drawable/ic_homepage_privacy"
++        android:icon="@drawable/ic_settings_privacy"
+         android:order="-55"
+         android:fragment="com.android.settings.privacy.PrivacyDashboardFragment"/>
+ 
+     <Preference
+         android:key="top_level_location"
++        android:layout="@layout/nad58_homepage_middle"
+         android:title="@string/location_settings_title"
+         android:summary="@string/location_settings_loading_app_permission_stats"
+-        android:icon="@drawable/ic_homepage_location"
++        android:icon="@drawable/ic_settings_location"
+         android:order="-50"
+         android:fragment="com.android.settings.location.LocationSettings"
+         settings:controller="com.android.settings.location.TopLevelLocationPreferenceController"/>
+ 
+     <Preference
+         android:key="top_level_security"
++        android:layout="@layout/nad58_homepage_middle"
+         android:title="@string/security_settings_title"
+         android:summary="@string/summary_placeholder"
+-        android:icon="@drawable/ic_homepage_security"
++        android:icon="@drawable/ic_settings_security"
+         android:order="-40"
+         android:fragment="com.android.settings.security.SecuritySettings"
+         settings:controller="com.android.settings.security.TopLevelSecurityEntryPreferenceController"/>
+ 
+     <Preference
+         android:key="top_level_accounts"
++        android:layout="@layout/nad58_homepage_middle"
+         android:title="@string/account_dashboard_title"
+         android:summary="@string/summary_placeholder"
+-        android:icon="@drawable/ic_homepage_accounts"
++        android:icon="@drawable/ic_settings_accounts"
+         android:order="-30"
+         android:fragment="com.android.settings.accounts.AccountDashboardFragment"
+         settings:controller="com.android.settings.accounts.TopLevelAccountEntryPreferenceController"/>
+ 
+     <Preference
+         android:key="top_level_accessibility"
++        android:layout="@layout/nad58_homepage_bottom"
+         android:title="@string/accessibility_settings"
+         android:summary="@string/accessibility_settings_summary"
+-        android:icon="@drawable/ic_homepage_accessibility"
++        android:icon="@drawable/ic_settings_accessibility"
+         android:order="-20"
+         android:fragment="com.android.settings.accessibility.AccessibilitySettings"
+         settings:controller="com.android.settings.accessibility.TopLevelAccessibilityPreferenceController"/>
+ 
+-    <Preference
+-        android:key="top_level_system"
+-        android:title="@string/header_category_system"
+-        android:summary="@string/system_dashboard_summary"
+-        android:icon="@drawable/ic_homepage_system_dashboard"
+-        android:order="10"
+-        android:fragment="com.android.settings.system.SystemDashboardFragment"/>
+-
+-    <Preference
+-        android:key="top_level_about_device"
+-        android:title="@string/about_settings"
+-        android:summary="@string/summary_placeholder"
+-        android:icon="@drawable/ic_homepage_about"
+-        android:order="20"
+-        android:fragment="com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment"
+-        settings:controller="com.android.settings.deviceinfo.aboutphone.TopLevelAboutDevicePreferenceController"/>
+-
+     <Preference
+         android:key="top_level_support"
++        android:layout="@layout/nad58_homepage_bottom"
+         android:summary="@string/support_summary"
+         android:title="@string/page_tab_title_support"
+         android:icon="@drawable/ic_homepage_support"
+diff --git a/src/com/android/settings/Settings.java b/src/com/android/settings/Settings.java
+index 9d5efb4..fd1467c 100644
+--- a/src/com/android/settings/Settings.java
++++ b/src/com/android/settings/Settings.java
+@@ -74,6 +74,7 @@ public class Settings extends SettingsActivity {
+     public static class AccessibilityContrastSettingsActivity extends SettingsActivity { /* empty */ }
+     public static class AccessibilityDaltonizerSettingsActivity extends SettingsActivity { /* empty */ }
+     public static class SecurityDashboardActivity extends SettingsActivity { /* empty */ }
++    public static class RomStealthActivity extends SettingsActivity { /* empty */ }
+     public static class UsageAccessSettingsActivity extends SettingsActivity { /* empty */ }
+     public static class AppUsageAccessSettingsActivity extends SettingsActivity { /* empty */ }
+     public static class LocationSettingsActivity extends SettingsActivity { /* empty */ }
+diff --git a/src/com/android/settings/core/SettingsBaseActivity.java b/src/com/android/settings/core/SettingsBaseActivity.java
+index 993c9b0..297d382 100644
+--- a/src/com/android/settings/core/SettingsBaseActivity.java
++++ b/src/com/android/settings/core/SettingsBaseActivity.java
+@@ -34,6 +34,7 @@ import android.view.LayoutInflater;
+ import android.view.View;
+ import android.view.ViewGroup;
+ import android.view.Window;
++import android.widget.TextView;
+ import android.widget.Toolbar;
+ 
+ import androidx.fragment.app.FragmentActivity;
+@@ -81,11 +82,35 @@ public class SettingsBaseActivity extends FragmentActivity {
+         super.setContentView(R.layout.settings_base_layout);
+ 
+         final Toolbar toolbar = findViewById(R.id.action_bar);
++        final View headerWrap = findViewById(R.id.nad58_header_wrap);
++        final View contentFrame = findViewById(R.id.content_frame);
+         if (theme.getBoolean(android.R.styleable.Theme_windowNoTitle, false)) {
+             toolbar.setVisibility(View.GONE);
++            if (headerWrap != null) headerWrap.setVisibility(View.GONE);
++            if (contentFrame != null) {
++                contentFrame.setBackgroundColor(getColor(R.color.md3_surface_bg));
++                contentFrame.setPadding(0, 0, 0, 0);
++            }
+             return;
+         }
++        toolbar.setTitleTextColor(0x00000000);
+         setActionBar(toolbar);
++        if (contentFrame != null) {
++            contentFrame.setClipToOutline(true);
++        }
++        try {
++            getWindow().setStatusBarColor(getColor(R.color.md3_surface_header));
++        } catch (Exception ignored) {}
++        final TextView pageTitle = findViewById(R.id.nad58_page_title);
++        if (pageTitle != null) {
++            CharSequence t = getTitle();
++            if (!TextUtils.isEmpty(t)) {
++                pageTitle.setText(t);
++                pageTitle.setVisibility(View.VISIBLE);
++            } else {
++                pageTitle.setVisibility(View.GONE);
++            }
++        }
+ 
+         if (DEBUG_TIMING) {
+             Log.d(TAG, "onCreate took " + (System.currentTimeMillis() - startTime)
+@@ -93,6 +118,41 @@ public class SettingsBaseActivity extends FragmentActivity {
+         }
+     }
+ 
++
++    private void suppressSmallToolbarTitle() {
++        final Toolbar tb = findViewById(R.id.action_bar);
++        if (tb != null) {
++            tb.setBackgroundColor(0x00000000);
++            tb.setTitle("");
++            tb.setTitleTextColor(0x00000000);
++        }
++        if (getActionBar() != null) {
++            getActionBar().setDisplayShowTitleEnabled(false);
++            getActionBar().setTitle("");
++        }
++    }
++
++    @Override
++    protected void onPostCreate(@Nullable Bundle savedInstanceState) {
++        super.onPostCreate(savedInstanceState);
++        suppressSmallToolbarTitle();
++    }
++
++    @Override
++    protected void onTitleChanged(CharSequence title, int color) {
++        super.onTitleChanged(title, color);
++        final TextView pageTitle = findViewById(R.id.nad58_page_title);
++        if (pageTitle != null) {
++            if (!TextUtils.isEmpty(title)) {
++                pageTitle.setText(title);
++                pageTitle.setVisibility(View.VISIBLE);
++            } else {
++                pageTitle.setVisibility(View.GONE);
++            }
++        }
++        suppressSmallToolbarTitle();
++    }
++
+     @Override
+     public boolean onNavigateUp() {
+         if (!super.onNavigateUp()) {
+diff --git a/src/com/android/settings/core/gateway/SettingsGateway.java b/src/com/android/settings/core/gateway/SettingsGateway.java
+index 001d918..c5b2a52 100644
+--- a/src/com/android/settings/core/gateway/SettingsGateway.java
++++ b/src/com/android/settings/core/gateway/SettingsGateway.java
+@@ -16,6 +16,8 @@
+ 
+ package com.android.settings.core.gateway;
+ 
++import com.android.settings.stealth.RomStealthFragment;
++
+ import com.android.settings.DateTimeSettings;
+ import com.android.settings.DisplaySettings;
+ import com.android.settings.IccLockSettings;
+@@ -163,6 +165,7 @@ public class SettingsGateway {
+      * security exception if the fragment it needs to display is not in this list.
+      */
+     public static final String[] ENTRY_FRAGMENTS = {
++            RomStealthFragment.class.getName(),
+             AdvancedConnectedDeviceDashboardFragment.class.getName(),
+             CreateShortcut.class.getName(),
+             WifiSettings.class.getName(),
+diff --git a/src/com/android/settings/homepage/SettingsHomepageActivity.java b/src/com/android/settings/homepage/SettingsHomepageActivity.java
+index 2f91ab4..fc10036 100644
+--- a/src/com/android/settings/homepage/SettingsHomepageActivity.java
++++ b/src/com/android/settings/homepage/SettingsHomepageActivity.java
+@@ -65,6 +65,52 @@ public class SettingsHomepageActivity extends FragmentActivity {
+ 
+         setHomepageContainerPaddingTop();
+ 
++
++        final View wingsCard = findViewById(R.id.nad_card_wings);
++        if (wingsCard != null) {
++            wingsCard.setOnClickListener(v -> {
++                try {
++                    Intent i = new Intent(Intent.ACTION_MAIN);
++                    i.setComponent(new ComponentName("com.android.settings",
++                            "com.android.settings.Settings$DirtyTweaksActivity"));
++                    startActivity(i);
++                } catch (Exception ignored) {}
++            });
++        }
++        final View stealthCard = findViewById(R.id.nad_card_stealth);
++        if (stealthCard != null) {
++            stealthCard.setOnClickListener(v -> {
++                try {
++                    Intent i = new Intent(Intent.ACTION_MAIN);
++                    i.setComponent(new ComponentName("com.android.settings",
++                            "com.android.settings.Settings$RomStealthActivity"));
++                    startActivity(i);
++                } catch (Exception ignored) {}
++            });
++        }
++        final View aboutCard = findViewById(R.id.nad_card_about);
++        if (aboutCard != null) {
++            aboutCard.setOnClickListener(v -> {
++                try {
++                    Intent i = new Intent(Intent.ACTION_MAIN);
++                    i.setComponent(new ComponentName("com.android.settings",
++                            "com.android.settings.Settings$MyDeviceInfoActivity"));
++                    startActivity(i);
++                } catch (Exception ignored) {}
++            });
++        }
++        final View systemCard = findViewById(R.id.nad_card_system);
++        if (systemCard != null) {
++            systemCard.setOnClickListener(v -> {
++                try {
++                    Intent i = new Intent(Intent.ACTION_MAIN);
++                    i.setComponent(new ComponentName("com.android.settings",
++                            "com.android.settings.Settings$SystemDashboardActivity"));
++                    startActivity(i);
++                } catch (Exception ignored) {}
++            });
++        }
++
+         Context context = getApplicationContext();
+ 
+         mUserManager = context.getSystemService(UserManager.class);
+@@ -76,6 +122,7 @@ public class SettingsHomepageActivity extends FragmentActivity {
+         avatarView = root.findViewById(R.id.account_avatar);
+         //final AvatarViewMixin avatarViewMixin = new AvatarViewMixin(this, avatarView);
+         avatarView.setImageDrawable(getCircularUserIcon(context));
++        avatarView.setColorFilter(0xFFDC2626, android.graphics.PorterDuff.Mode.SRC_IN);
+         avatarView.setOnClickListener(new View.OnClickListener() {
+             @Override
+             public void onClick(View v) {
+@@ -87,7 +134,7 @@ public class SettingsHomepageActivity extends FragmentActivity {
+         //getLifecycle().addObserver(avatarViewMixin);
+         if (!getSystemService(ActivityManager.class).isLowRamDevice()) {
+             // Only allow contextual feature on high ram devices.
+-            showFragment(new ContextualCardsFragment(), R.id.contextual_cards_content);
++            // Nusantara 5.8 clean segmented homepage: hide empty contextual card pill
+         }
+         showFragment(new TopLevelSettings(), R.id.main_content);
+         ((FrameLayout) findViewById(R.id.main_content))
