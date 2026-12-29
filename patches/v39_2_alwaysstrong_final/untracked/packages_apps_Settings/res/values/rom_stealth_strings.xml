@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rom_stealth_title">ROM Stealth</string>
+    <string name="rom_stealth_summary">Per-app profiles, spoof, and privacy guards</string>
+
+    <string name="rom_stealth_cat_profiles">Multi-Profile &amp; Device Identity</string>
+    <string name="rom_stealth_app_profiles_title">App Profiles &amp; Privacy</string>
+    <string name="rom_stealth_app_profiles_summary">Per-app multi-profile data isolation, device spoofing, ID regen &amp; KuySpoof backup/restore</string>
+
+    <string name="rom_stealth_cat_guards">Per-App Stealth Guards</string>
+    <string name="rom_stealth_hide_dev_title">Hide Developer Options &amp; ADB</string>
+    <string name="rom_stealth_hide_dev_summary">Hide ADB, USB debugging, Developer Options &amp; mock location per app</string>
+    <string name="rom_stealth_hide_mock_global_title">Hide Mock Location (System-Wide)</string>
+    <string name="rom_stealth_hide_mock_global_summary">Strip mock flags, normalize GPS provider properties, and hide mock apps across LocationManager &amp; GMS FusedLocation</string>
+    <string name="rom_stealth_hide_mock_apps_title">Hide Mock Location (Per-App)</string>
+    <string name="rom_stealth_hide_mock_apps_summary">Hide mock location flags, AppOps, and ACCESS_MOCK_LOCATION apps for selected targets</string>
+    <string name="rom_stealth_hide_applist_title">Hide App List (Target apps)</string>
+    <string name="rom_stealth_hide_applist_summary">Hide root, stealth, modding, and custom-ROM packages from selected apps</string>
+    <string name="rom_stealth_hidden_pkgs_title">Extra Hidden Packages</string>
+    <string name="rom_stealth_hidden_pkgs_summary">Additional packages hidden from target apps above</string>
+    <string name="rom_stealth_hide_a11y_title">Hide Accessibility Services</string>
+    <string name="rom_stealth_hide_a11y_summary">Report zero installed and enabled accessibility services per app</string>
+
+    <string name="rom_stealth_cat_system">Rescue &amp; Runtime</string>
+    <string name="rom_stealth_auto_adb_title">Auto ADB &amp; Auto-Approve</string>
+    <string name="rom_stealth_auto_adb_summary">Keep USB debugging on at boot and auto-authorize PC RSA keys (ro.adb.secure=1 kept)</string>
+    <string name="rom_stealth_status_title">Kernel &amp; Stealth Engine Status</string>
+    <string name="rom_stealth_cat_alwaysstrong">Play Integrity (AlwaysStrong Native)</string>
+    <string name="rom_stealth_as_enabled_title">AlwaysStrong Engine</string>
+    <string name="rom_stealth_as_enabled_summary">Master switch (OFF = zero hooks, 100% stock behavior). Turn off anytime if no longer working.</string>
+    <string name="rom_stealth_as_pif_enabled_title">PIF Fingerprint Spoof (Build)</string>
+    <string name="rom_stealth_as_pif_enabled_summary">Spoof Java Build fields in com.google.android.gms.unstable using saved PIF config</string>
+    <string name="rom_stealth_as_spoof_props_title">Spoof System Properties</string>
+    <string name="rom_stealth_as_spoof_props_summary">Spoof ro.build.fingerprint, security_patch &amp; first_api_level in PIF target process</string>
+    <string name="rom_stealth_as_spoof_vending_title">Spoof Play Store (Vending)</string>
+    <string name="rom_stealth_as_spoof_vending_summary">Also apply PIF fingerprint to com.android.vending (leave OFF unless needed)</string>
+    <string name="rom_stealth_as_keybox_enabled_title">Keybox Attestation Spoof</string>
+    <string name="rom_stealth_as_keybox_enabled_summary">Re-sign KeyStore.attestKey() hardware chains using loaded keybox.xml</string>
+    <string name="rom_stealth_as_auto_target_title">Auto-Target All Apps (Keybox)</string>
+    <string name="rom_stealth_as_auto_target_summary">OFF: target GMS/Play Store/GSF + selected apps. ON: target all apps.</string>
+    <string name="rom_stealth_as_target_apps_title">Extra Keybox Target Apps</string>
+    <string name="rom_stealth_as_target_apps_summary">Select extra apps (e.g. Play Integrity Checker, banking/wallets) for Keybox spoofing</string>
+    <string name="rom_stealth_as_spoof_provider_title">Block Hardware Attestation (Basic Fallback)</string>
+    <string name="rom_stealth_as_spoof_provider_summary">Force Basic Integrity fallback when Keybox is OFF or empty (leave OFF for STRONG)</string>
+    <string name="rom_stealth_as_fetch_keybox_title">Fetch Keybox (Auto)</string>
+    <string name="rom_stealth_as_fetch_keybox_summary">Download and crypto-validate keybox.xml from evoker.qzz.io</string>
+    <string name="rom_stealth_as_edit_keybox_title">Manual Keybox XML</string>
+    <string name="rom_stealth_as_edit_keybox_summary">Paste, inspect, or clear custom keybox.xml manually</string>
+    <string name="rom_stealth_as_fetch_pif_title">Fetch Latest PIF (Pixel 6a Canary)</string>
+    <string name="rom_stealth_as_fetch_pif_summary">Download bluejay.pif.prop from AlwaysStrong canary source (GitHub + jsDelivr mirror)</string>
+    <string name="rom_stealth_as_edit_pif_title">Manual PIF Config</string>
+    <string name="rom_stealth_as_edit_pif_summary">View, edit, or clear PIF KEY=VALUE config manually (no fallback)</string>
+    <string name="rom_stealth_as_restart_gms_title">Apply &amp; Restart Play Store / GMS</string>
+    <string name="rom_stealth_as_restart_gms_summary">Clear Play Store data and force-stop GMS + Play Store to re-evaluate certification</string>
+    <string name="rom_stealth_as_status_title">AlwaysStrong Status</string>
+</resources>

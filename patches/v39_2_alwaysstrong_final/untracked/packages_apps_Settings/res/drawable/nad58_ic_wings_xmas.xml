@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Authentic Nusantara Wings silhouette shifted slightly down -->
+    <group
+        android:translateY="12"
+        android:scaleX="0.86"
+        android:scaleY="0.86"
+        android:pivotX="100"
+        android:pivotY="100">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M 97.456 33.427 L 110.013 53.642 L 121.704 47.554 L 121.704 64.929 L 131.49 59.835 L 131.49 83.021 L 144.038 102.584 L 123.526 102.584 L 130.17 113.289 L 97.456 113.289 L 112.695 137.821 L 126.744 137.821 L 144.602 166.573 L 175 166.573 L 162.923 147.131 L 162.923 33.427 L 97.456 33.427 Z M 37.077 166.573 L 102.72 166.573 L 77.288 125.631 L 67.968 125.631 L 60.301 113.289 L 46.694 113.289 L 39.907 116.849 L 39.907 106.523 L 59.354 96.398 L 59.354 81.072 L 95.294 62.439 L 77.289 33.427 L 25 33.427 L 37.077 52.869 L 37.077 94.203 L 26.13 99.903 L 26.13 137.81 L 37.077 132.109 L 37.077 166.573 Z M 50.907 127.119 L 52.611 127.119 L 60.277 139.461 L 69.597 139.461 L 77.847 152.741 L 50.907 152.741 L 50.907 127.119 Z M 149.093 147.589 L 136.377 127.119 L 149.093 127.119 L 149.093 147.589 Z M 149.093 84.847 L 145.32 78.966 L 145.32 47.259 L 149.093 47.259 L 149.093 84.847 Z M 75.663 57.037 L 50.907 69.872 L 50.907 48.923 L 49.873 47.259 L 69.594 47.259 L 75.663 57.037 Z" />
+    </group>
+
+    <!-- Crisp snow-white outer rim behind Santa Hat so hat pops vibrantly on crimson pill! -->
+    <path
+        android:fillColor="#FFEF4444"
+        android:strokeColor="#FFFDE047"
+        android:strokeWidth="4.5"
+        android:pathData="M34,52 C42,14 84,3 116,22 C127,28 136,40 140,52 C116,44 92,44 69,49 Z" />
+    <path
+        android:fillColor="#FFB91C1C"
+        android:pathData="M86,18 C104,19 122,30 134,48 C122,45 109,43 96,44 C100,33 95,23 86,18 Z" />
+    <!-- Snow-white plush fur brim -->
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M26,55 C26,47 35,43 47,43 L109,41 C120,41 127,46 127,54 C127,61 119,66 108,66 L46,67 C34,67 26,62 26,55 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M29,52 C29,46 37,42 47,42 L107,40 C117,40 124,44 124,51 C124,57 117,61 107,61 L46,62 C36,62 29,58 29,52 Z" />
+    <!-- Fluffy drooping Santa pom-pom -->
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M144,56 m-14,0 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M142,53 m-12,0 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
+
+    <!-- Evergreen Holly Sprig & 3-Berry Cluster at lower-right corner -->
+    <path
+        android:fillColor="#14532D"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M148,164 C130,166 120,178 130,191 C144,188 154,179 158,167 Z" />
+    <path
+        android:fillColor="#228B4E"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M160,164 C177,162 190,172 184,187 C170,187 161,179 156,168 Z" />
+    <path
+        android:fillColor="#DC2626"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:pathData="M152,165 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" />
+    <path
+        android:fillColor="#F6C945"
+        android:strokeColor="#7F1D1D"
+        android:strokeWidth="2.0"
+        android:pathData="M165,167 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+    <path
+        android:fillColor="#EF4444"
+        android:strokeColor="#7F1D1D"
+        android:strokeWidth="2.0"
+        android:pathData="M158,154 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M149,162 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0 M163,164 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+</vector>

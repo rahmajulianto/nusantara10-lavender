@@ -2,7 +2,30 @@
 
 Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release-keys`, Christmas Edition + ROM Stealth) maintained by **@admsoloraya**.
 
-## Verified Release (`v38` / 27 Dec 2026)
+## Latest Verified Build (`v38 + ROM Stealth v39.3 + AlwaysStrong + BakaSU/SUSFS v1.5.5` / 29 Dec 2026)
+
+- **ROM ZIP**: `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` (`935 MB` / `980,068,243 B`)
+- **SHA-256**: `4d54c84cd300ae1d886b928f0d8740b2320cf5063d75b1ceb82446d9b821c4de`
+- **Kernel**: `Linux 4.4.247-perf #10` (BakaSU + SUSFS v1.5.5 + ROM Stealth v39.2, commit `0ea8211a`, `boot.img` SHA-256 `48c27bf81e10ed7a963eba0d70cf3fae42e7ff903501e5ae69a7f9627cdcbc81`)
+- **Play Integrity**: `Device is certified` + `[MEETS_BASIC_INTEGRITY, MEETS_DEVICE_INTEGRITY, MEETS_STRONG_INTEGRITY]` (native `AlwaysStrongEngine`, zero Zygisk, native MD3 Christmas Settings UI + RKP Manufacturer Auto-Match)
+- **Duck Detector**: `0 Danger`, `0 Warning`, `22 Ready`, `0 Pending`, `Overview: Clear` (`Location Risk: No local contract mismatch observed`)
+- **Zero-Real-Location-Leak StealthLocation**: GMS `FusedLocationProvider` (`fine` & `coarse`) and all `LocationManager` providers (`gps`/`network`/`fused`/`passive`) stay 100% locked onto `StealthLocation` with `isFromMockProvider() == false` for all user apps (enrolled & unenrolled), while real Wi-Fi/Cell/GNSS/NMEA triangulation is blocked for user apps, GMS NLP, and Qualcomm IZat without breaking Settings Wi-Fi UI scanning.
+- **Banking & Wallet Live Check (`lavender`)**:
+  - `ShopeePay` (`com.shopeepay.id`): passes phone login cleanly with zero `error: 90309999` and zero `RenderThread` crashes in both `default` and spoofed `TEST12` (`Mi MIX 3 5G`) profiles with `Deep Native Property Sync = ON`, zero `libandroid_prop_compat.so` inline-hooking of `libc.so`, full caller-aware `ro.board.platform` spoofing in Bionic, and zero host `ro.ril.miui.imei0/1`, `ro.boot.cpuid`, `ro.odm.build.version.incremental`, or `ro.boot.bootreason` leaks.
+  - `BRImo` (`id.co.bri.brimo`) and `Livin' by Mandiri` (`id.bmri.livin`) pass Promon SHIELD / DexGuard and reach welcome/login UI cleanly (`0` crashes).
+  - `GoPay`, `Play Store`, `StealthLocation`, and `StealthProfiles` run cleanly with `0` `SIGSEGV`.
+- **Full Patch Export**: [`patches/v39_2_alwaysstrong_final/`](patches/v39_2_alwaysstrong_final/) + [`scripts/repack_v38_full_native.sh`](scripts/repack_v38_full_native.sh).
+- **Porting ke ROM & HP Lain**: ikuti panduan langkah demi langkah lengkap di [`rom-stealth/docs/PORTING_OTHER_ROM.md`](https://github.com/rahmajulianto/rom-stealth/blob/main/docs/PORTING_OTHER_ROM.md) (mencakup kernel Non-GKI `4.4`-`5.4` + `JackA1ltman/NonGKI_Kernel_Build_2nd` SUSFS `v2.4.0`/BakaSU, GKI `5.10`-`6.12`, clean Bionic `v39.3`, Native HMA, Native AlwaysStrong, Zero-Real-Location-Leak, dan integrasi Device/Vendor tree).
+
+### Previous Build (`v38 + ROM Stealth v39 MockFix v2` / 28 Dec 2026)
+
+- **ROM ZIP**: `Nusantara-EOL-lavender-27122026-v38-ROMStealth-v39-MockFix-v2.zip` (`934 MB`)
+- **SHA-256**: `1dac6754960dc4e41f3af6c3bb5cfea0d628cc5996677ef853b7b17ed0e6b1f4`
+- **Kernel**: `Linux 4.4.247-perf #8` (BakaSU + ROM Stealth v39.0)
+- **Storage Encryption**: Decrypted by default (`vendor/etc/fstab.qcom` `encryptable=footer`, `ro.crypto.state=unencrypted` after Format Data)
+- **StealthLocation Fix**: `isTrustedStealthMockCaller()` in `LocationManagerService.java` accepts privileged `/system/priv-app/StealthLocation/` (`FLAG_SYSTEM` + `isPrivilegedApp()` + exact UID match), eliminating `MOCK_LOCATION` denial across signing keys; live-verified start/drag/stop across `gps`, `network`, and `fused` with no `mock` flag and no Developer Options mock toggle required.
+
+## Base Release (`v38` / 27 Dec 2026)
 
 - **ROM ZIP**: `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip` (`882 MB`, download from [GitHub Releases](https://github.com/rahmajulianto/nusantara10-lavender/releases/tag/v38))
 - **SHA-256**: `1c675d20ba6b6d96303875f511f6f132dc67db04b9736db88491324e2ad23811`
@@ -71,14 +94,14 @@ Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release
 
 ## Installation & Update Guide
 
-### Dirty Flash (Updating from `v35` / `v36` / `v37`, Data & Profiles Preserved)
+### Dirty Flash (Updating to Latest Final `v38 + ROM Stealth v39.3`, Data & Profiles Preserved)
 
 > **Note:** This is a Vanilla build with `addon.d` removed for stealth hygiene. Always re-flash GApps right after dirty-flashing the ROM.
 
-1. Copy `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip` and `NikGapps-core-arm64-10-20260204-signed.zip` to `/sdcard/`.
+1. Copy `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` and `NikGapps-core-arm64-10-20260204-signed.zip` to `/sdcard/`.
 2. Boot into Custom Recovery (OrangeFox / TWRP).
 3. **Do NOT wipe Data.**
-4. Flash `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip`.
+4. Flash `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip`.
 5. Immediately flash `NikGapps-core-arm64-10-20260204-signed.zip` (without rebooting in between).
 6. *(Optional, recommended for stealth)* Remove GApps leftovers in Recovery Terminal:
    ```sh
@@ -92,9 +115,9 @@ Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release
 
 1. Boot into Custom Recovery (OrangeFox / TWRP).
 2. Wipe **Dalvik / ART Cache**, **Cache**, **System**, **Vendor**, and **Data**.
-3. Flash `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip`.
+3. Flash `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip`.
 4. Flash `NikGapps-core-arm64-10-20260204-signed.zip`.
-5. Format Data (`yes`) if migrating from a differently encrypted ROM.
+5. Format Data (`yes`) if migrating from an encrypted ROM (this build keeps `/data` decrypted by default via `encryptable=footer`).
 6. Reboot System.
 
 ### Recommended `StealthProfiles` Settings
