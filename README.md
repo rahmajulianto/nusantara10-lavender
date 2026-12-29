@@ -1,148 +1,179 @@
-# NusantaraProject 5.8 LTS MOD "Tangkuban Perahu" for Redmi Note 7 (`lavender`)
+# NusantaraProject 5.8 LTS (EOL) — Redmi Note 7 (`lavender`)
+
+![Android 10](https://img.shields.io/badge/Android-10%20(API%2029)-3DDC84?style=flat-square&logo=android)
+![Kernel 4.4.247](https://img.shields.io/badge/Kernel-4.4.247--perf%20%2314-orange?style=flat-square&logo=linux)
+![BakaSU + SUSFS](https://img.shields.io/badge/BakaSU%2042701-SUSFS%20v2.4.0%20%2B%20BRENE-red?style=flat-square)
+![SELinux Enforcing](https://img.shields.io/badge/SELinux-Enforcing-brightgreen?style=flat-square)
+![ROM Stealth v39.4](https://img.shields.io/badge/ROM%20Stealth-v39.4%20Final-crimson?style=flat-square)
+
+Custom build of **NusantaraProject 5.8 LTS (Android 10, Vanilla)** for **Xiaomi Redmi Note 7 (`lavender`, SDM660)** featuring **Christmas Edition MD3 UI**, **BakaSU 42701 + SUSFS v2.4.0 + native BRENE hardening**, **AlwaysStrong Play Integrity (native in Settings, zero Zygisk)**, **ROM Stealth v39.4 (Auto-Protect Apps)**, **App Profiles Multi-Profile Isolation**, and **Stealth GPS** rootless mock location.
+
+---
 
 ## Latest Release: v38 + ROM Stealth v39.4 Final (30 Dec 2026)
 
-- **ROM OTA ZIP**: `Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip` (`980,090,083` bytes)
+- **GitHub Release**: [v38-v39.4-susfs240-brene-20261230](https://github.com/rahmajulianto/nusantara10-lavender/releases/tag/v38-v39.4-susfs240-brene-20261230)
+- **ROM OTA ZIP**: [`Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip`](https://github.com/rahmajulianto/nusantara10-lavender/releases/download/v38-v39.4-susfs240-brene-20261230/Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip) (`980,090,083` bytes)
   - SHA-256: `6dd9dec53088ce49302fb30f20ca0adabec44aabaab28d2805b2a82d645a6f13`
-- **GApps ZIP**: `PixelGApps-Core-Q-lavender.zip` (`82 MB`)
+- **GApps ZIP**: [`PixelGApps-Core-Q-lavender.zip`](https://github.com/rahmajulianto/nusantara10-lavender/releases/download/v38-v39.4-susfs240-brene-20261230/PixelGApps-Core-Q-lavender.zip) (`85,621,190` bytes)
   - SHA-256: `3df787912a00861d1be53e742b2f72de074f8aaee7671d5f383e263923f4eda8`
-- **Kernel**: `4.4.247-perf #14` (BakaSU `42701` + SUSFS `v2.4.0` + BRENE native hardening, SELinux `Enforcing`)
-- **Highlights**:
-  - **Auto-Protect Apps (Zero Manual Input)**: ON by default across Hide Dev/ADB, Hide Mock Location, Hide App List, and Hide Accessibility, with instant `ACTION_PACKAGE_ADDED` enrollment, optional Auto-Isolate New App Profiles, and Auto-Protect Exclusions picker.
-  - **Raw `SVC #0` & Shopee/ShopeePay Hardening**: Kernel filtering for `xattr`, `inotify_add_watch`, `/proc/net/{unix,tcp,tcp6}`, `sysinfo`, `/proc/%d/attr/prev`, `/dev/__properties__/*`, plus native NDK `AMediaDrm_getPropertyByteArray("deviceUniqueId")` (`libmediandk.so` 64+32-bit) and per-profile `boot_count` / `Phenotype_boot_count`.
-  - **Detector Verification on Redmi Note 7 (`lavender`, Android 10)**: Honeypot Detector v2.6.1 `Attest/TEE: PASS (0/100)` + `VFS/Kernel: PASS (0/100)` (`[C5]`, `[B6]` x2, `[B14]` all CLEAN); Duck Detector `0 Danger` (`Mount` clean, `FindSulist` `0/25`); Shopee, ShopeePay, BRImo, Livin', GoPay all verified launching cleanly with 0 crashes.
-  - **UI/UX Polish**: Zero-crash / zero-flicker Settings (`NadClearSystemOverlay` opaque surfaces), cohesive Christmas MD3 About Phone redesign, updated in-Settings v38 card Changelog, restored Stealth GPS launcher icon, and working Stay Awake on USB without enabling Developer Options.
-
-
-Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release-keys`, Christmas Edition + ROM Stealth) maintained by **@admsoloraya**.
-
-## Latest Verified Build (`v38 + ROM Stealth v39.3 + AlwaysStrong + BakaSU/SUSFS v1.5.5` / 29 Dec 2026)
-
-- **ROM ZIP**: `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` (`935 MB` / `980,068,243 B`)
-- **SHA-256**: `4d54c84cd300ae1d886b928f0d8740b2320cf5063d75b1ceb82446d9b821c4de`
-- **Kernel**: `Linux 4.4.247-perf #10` (BakaSU + SUSFS v1.5.5 + ROM Stealth v39.2, commit `0ea8211a`, `boot.img` SHA-256 `48c27bf81e10ed7a963eba0d70cf3fae42e7ff903501e5ae69a7f9627cdcbc81`)
-- **Play Integrity**: `Device is certified` + `[MEETS_BASIC_INTEGRITY, MEETS_DEVICE_INTEGRITY, MEETS_STRONG_INTEGRITY]` (native `AlwaysStrongEngine`, zero Zygisk, native MD3 Christmas Settings UI + RKP Manufacturer Auto-Match)
-- **Duck Detector**: `0 Danger`, `0 Warning`, `22 Ready`, `0 Pending`, `Overview: Clear` (`Location Risk: No local contract mismatch observed`)
-- **Zero-Real-Location-Leak StealthLocation**: GMS `FusedLocationProvider` (`fine` & `coarse`) and all `LocationManager` providers (`gps`/`network`/`fused`/`passive`) stay 100% locked onto `StealthLocation` with `isFromMockProvider() == false` for all user apps (enrolled & unenrolled), while real Wi-Fi/Cell/GNSS/NMEA triangulation is blocked for user apps, GMS NLP, and Qualcomm IZat without breaking Settings Wi-Fi UI scanning.
-- **Banking & Wallet Live Check (`lavender`)**:
-  - `ShopeePay` (`com.shopeepay.id`): passes phone login cleanly with zero `error: 90309999` and zero `RenderThread` crashes in both `default` and spoofed `TEST12` (`Mi MIX 3 5G`) profiles with `Deep Native Property Sync = ON`, zero `libandroid_prop_compat.so` inline-hooking of `libc.so`, full caller-aware `ro.board.platform` spoofing in Bionic, and zero host `ro.ril.miui.imei0/1`, `ro.boot.cpuid`, `ro.odm.build.version.incremental`, or `ro.boot.bootreason` leaks.
-  - `BRImo` (`id.co.bri.brimo`) and `Livin' by Mandiri` (`id.bmri.livin`) pass Promon SHIELD / DexGuard and reach welcome/login UI cleanly (`0` crashes).
-  - `GoPay`, `Play Store`, `StealthLocation`, and `StealthProfiles` run cleanly with `0` `SIGSEGV`.
-- **Full Patch Export**: [`patches/v39_2_alwaysstrong_final/`](patches/v39_2_alwaysstrong_final/) + [`scripts/repack_v38_full_native.sh`](scripts/repack_v38_full_native.sh).
-- **Porting ke ROM & HP Lain**: ikuti panduan langkah demi langkah lengkap di [`rom-stealth/docs/PORTING_OTHER_ROM.md`](https://github.com/rahmajulianto/rom-stealth/blob/main/docs/PORTING_OTHER_ROM.md) (mencakup kernel Non-GKI `4.4`-`5.4` + `JackA1ltman/NonGKI_Kernel_Build_2nd` SUSFS `v2.4.0`/BakaSU, GKI `5.10`-`6.12`, clean Bionic `v39.3`, Native HMA, Native AlwaysStrong, Zero-Real-Location-Leak, dan integrasi Device/Vendor tree).
-
-### Previous Build (`v38 + ROM Stealth v39 MockFix v2` / 28 Dec 2026)
-
-- **ROM ZIP**: `Nusantara-EOL-lavender-27122026-v38-ROMStealth-v39-MockFix-v2.zip` (`934 MB`)
-- **SHA-256**: `1dac6754960dc4e41f3af6c3bb5cfea0d628cc5996677ef853b7b17ed0e6b1f4`
-- **Kernel**: `Linux 4.4.247-perf #8` (BakaSU + ROM Stealth v39.0)
-- **Storage Encryption**: Decrypted by default (`vendor/etc/fstab.qcom` `encryptable=footer`, `ro.crypto.state=unencrypted` after Format Data)
-- **StealthLocation Fix**: `isTrustedStealthMockCaller()` in `LocationManagerService.java` accepts privileged `/system/priv-app/StealthLocation/` (`FLAG_SYSTEM` + `isPrivilegedApp()` + exact UID match), eliminating `MOCK_LOCATION` denial across signing keys; live-verified start/drag/stop across `gps`, `network`, and `fused` with no `mock` flag and no Developer Options mock toggle required.
-
-## Base Release (`v38` / 27 Dec 2026)
-
-- **ROM ZIP**: `Nusantara-EOL-lavender-27122026-UNOFFICIAL-v38.zip` (`882 MB`, download from [GitHub Releases](https://github.com/rahmajulianto/nusantara10-lavender/releases/tag/v38))
-- **SHA-256**: `1c675d20ba6b6d96303875f511f6f132dc67db04b9736db88491324e2ad23811`
-- **Kernel**: `Linux 4.4.247-perf #42` (BakaSU + ROM Stealth)
-- **Build Type**: Vanilla Build (no GApps bundled, `addon.d` stripped for stealth)
-- **SELinux**: `Enforcing` (`0` AVC denials on `sys_cfg_sync`)
-- **Sources**:
-  - Device Tree: [`rahmajulianto/android_device_xiaomi_lavender`](https://github.com/rahmajulianto/android_device_xiaomi_lavender) (`nad-10`)
-  - Kernel Source: [`rahmajulianto/android_kernel_xiaomi_sdm660`](https://github.com/rahmajulianto/android_kernel_xiaomi_sdm660) (`nad-10`)
-  - Vendor Blobs: [`rahmajulianto/proprietary_vendor_xiaomi_lavender`](https://github.com/rahmajulianto/proprietary_vendor_xiaomi_lavender) (`nad-10`)
-  - ROM Stealth Stack: [`rahmajulianto/rom-stealth`](https://github.com/rahmajulianto/rom-stealth) (`main`)
-  - Local Manifest: [`local_manifests/lavender.xml`](local_manifests/lavender.xml)
-  - StealthLocation App: [`packages/apps/StealthLocation`](packages/apps/StealthLocation)
-
-### Live Hardware Verification (`Redmi Note 7` / `lavender`)
-
-- Cold boot `SELinux=Enforcing`, `BOOT_COMPLETED=1`, `0` AVC denials for `sys_cfg_sync` rootless daemon
-- Kernel mount filter (`fs/proc_namespace.c`): `UID 0` sees standard mounts (`2` hits), while user app `UID 10206` sees **`0` matches** for `usb-ffs`, `/adb`, `magisk`, and `kernelsu` in `/proc/self/mounts` and `/proc/self/mountinfo`
-- Virtual display filter (`DisplayManager.java`): hides non-default `TYPE_VIRTUAL`, `TYPE_OVERLAY`, and `TYPE_WIFI` displays (`scrcpy` / screen share) from enrolled apps
-- Realistic location telemetry (`StealthLocation` + `LocationManagerService`): distinct `gps`, `fused`, and `network` providers with vertical/speed/bearing accuracies (`vAcc`, `sAcc`, `bAcc`) and zero `mock` flag; `rom_stealth_hide_mock_global=1` auto-enabled
-- Multi-profile isolation verified live across separate app containers (`data`, `user_de`, `Android/data`, `keystore`, per-profile `SSAID`/`GAID`/`GSF_ID`/`APP_SET_ID`/`MEDIA_DRM_ID`/`BOOT_ID`/`SOC_SERIAL`/`UPTIME_OFF`)
-- `libTEESimulator.so` (`AlwaysStrong` / `TrickyStore`) remains cleanly injected into `keystore` without interference
-- Smoothness verified on SDM660 (`early_gl_app_phase_offset_ns=1500000`, triple framebuffer `NUM_FRAMEBUFFER_SURFACE_BUFFERS=3`, `interactive` + `cpu_boost` + `schedtune` tuning, zero-allocation drawables)
+- **Kernel**: `Linux 4.4.247-perf #14 SMP PREEMPT` (`rahmajulianto/android_kernel_xiaomi_sdm660@bbfbdfa6`)
+- **ROM Stealth Engine**: `rahmajulianto/rom-stealth@ffe4ac2` (20/20 unit tests passing)
+- **Porting Guide (Other Devices/ROMs)**: [PORTING_GUIDE.md](PORTING_GUIDE.md)
 
 ---
 
-## Screenshots (Live on Redmi Note 7 `lavender`)
+## Screenshots (Live on Redmi Note 7 `lavender` — v39.4 Final)
 
-### Lockscreen, Home, App Drawer & Volume Panel
+### Lockscreen, Home, App Drawer, Quick Settings & Volume Panel
 
-| Lockscreen | Homescreen (Christmas Wi-Fi & Status Bar) | App Drawer |
+| Lockscreen (Christmas Edition) | Homescreen | App Drawer (Stealth GPS Icon Restored) |
 | :---: | :---: | :---: |
-| ![Lockscreen](screenshots/01_lockscreen.png) | ![Homescreen](screenshots/02_homescreen.png) | ![App Drawer](screenshots/06_app_drawer.png) |
+| ![Lockscreen](screenshots/01_lockscreen.png) | ![Homescreen](screenshots/02_homescreen.png) | ![App Drawer](screenshots/03_app_drawer.png) |
 
-| Quick Settings (Light) | Quick Settings (Dark) | Volume Panel |
+| Quick Settings | Volume Panel | Settings (Zero-Flicker Christmas MD3) |
 | :---: | :---: | :---: |
-| ![QS Light](screenshots/03_qs_light.png) | ![QS Dark](screenshots/04_qs_dark.png) | ![Volume Panel](screenshots/05_volume_panel.png) |
+| ![Quick Settings](screenshots/04_qs_panel.png) | ![Volume Panel](screenshots/05_volume_panel.png) | ![Settings](screenshots/06_settings.png) |
 
-### Settings, Nusantara Wings & ROM Stealth
+### About Phone MD3, Changelog, Nusantara Wings & ROM Stealth Suite
 
-| Settings (Light) | Settings (Dark) | About Phone (Light) |
+| About Phone (MD3 Redesign) | In-Settings Changelog (v39.4) | Nusantara Wings |
 | :---: | :---: | :---: |
-| ![Settings Light](screenshots/07_settings_light.png) | ![Settings Dark](screenshots/08_settings_dark.png) | ![About Phone Light](screenshots/09_about_phone_light.png) |
+| ![About Phone](screenshots/07_about_phone.png) | ![Changelog](screenshots/08_changelog.png) | ![Nusantara Wings](screenshots/09_nusantara_wings.png) |
 
-| About Phone (Dark) | Nusantara Wings | ROM Stealth Settings |
+| ROM Stealth + Auto-Protect Apps | AlwaysStrong Play Integrity | App Profiles (Multi-Profile) |
 | :---: | :---: | :---: |
-| ![About Phone Dark](screenshots/10_about_phone_dark.png) | ![Nusantara Wings](screenshots/11_nusantara_wings.png) | ![ROM Stealth](screenshots/12_rom_stealth.png) |
+| ![ROM Stealth](screenshots/10_rom_stealth.png) | ![AlwaysStrong](screenshots/11_alwaysstrong.png) | ![App Profiles](screenshots/12_app_profiles.png) |
+
+### Stealth GPS & Live Integrity / Environment Detectors
+
+| Stealth GPS (Rootless Mock) | Honeypot Detector v2.6.1 (TEE + VFS/Kernel PASS) | Duck Detector (0 Danger, Mount Clean) |
+| :---: | :---: | :---: |
+| ![Stealth GPS](screenshots/13_stealth_gps.png) | ![Honeypot Detector](screenshots/14_honeypot_v261.png) | ![Duck Detector](screenshots/15_duck_detector.png) |
 
 ---
 
-## Highlights
+## Detector Verification Summary (Live on `lavender`, Kernel `#14`)
 
-- **Christmas Edition UI & Smoothness (`v35`)**:
-  - Multi-color Christmas Wi-Fi status bar indicator and 55 custom Christmas XML vector icons across Quick Settings, Lockscreen, Volume Panel, Launcher3, Settings, and NusantaraWings.
-  - Display pipeline and scheduler tuning for SDM660 (`early_gl_app_phase_offset_ns=1500000`, `NUM_FRAMEBUFFER_SURFACE_BUFFERS=3`, `interactive` governor + `cpu_boost` + `schedtune`).
-- **Rootless SELinux & Multi-Profile Stability (`v36 - v37`)**:
-  - Dedicated `u:r:sys_cfg_sync:s0` SELinux policy running cleanly in `Enforcing` mode with `0` AVC denials.
-  - 4x faster profile switching in `sys_cfg_ctl`, 32-bit `mksh` overflow fix on `INSTALL_TIME`/`UPDATE_TIME`, `ProfileBridge` timeout raised to `30s`, and `UID 0` fallback fix in `AppProfileDetailActivity`.
-- **Anti-Fraud & Location Hardening (`v38`)**:
-  - Kernel `/proc/self/mounts` and `/proc/self/mountinfo` filter (`fs/proc_namespace.c`) hiding `usb-ffs`, `/adb`, `adb`, `magisk`, and `kernelsu` from `uid >= 10000`.
-  - `DisplayManager.getDisplays()` filter hiding virtual/overlay/Wi-Fi presentation displays from enrolled apps.
-  - Per-provider realistic telemetry in `StealthLocation` and `LocationManagerService` (`gps` 3.2-5.8m + `vAcc`/`sAcc`/`bAcc`; `fused` micro-jittered with 15-45ms delta; `network` 14-26m offset without altitude/speed/bearing).
-  - Android version compatibility badges (`Android <ver> (Match)` / `(Mismatch)` + `A10`) in `DevicePickerActivity`.
+| Detector | Version | Verified Result | Technical Notes |
+| :--- | :--- | :--- | :--- |
+| **Honeypot Detector** | `v2.6.1` | `Attest/TEE: PASS (0/100)`<br>`VFS/Kernel: PASS (0/100)` | `NATIVE_GREEN` Google Official Hardware Root (`TEE v3/4`, `VERIFIED`, `Locked`, `5L DER OK`, `SOTER HEALTHY`). All VFS/Kernel probes (`[C5]`, `[B6]` x2, `[B14]`, `[D1..D6]`, `[C1..C9]`) pass 0/100. Only `[B3]` (`bionic_atexit_audit`) and `[B2]` (`isolated_linker_alloc`) fire due to Android 11+ Bionic struct-layout assumptions in the detector against untouched stock AOSP 10 (`API 29`) `libc`/`linker64`. |
+| **Duck Detector** | `2026.12.29-9ab8db823611` | `0 Danger · 1 Warning · 22 Ready` | `Mount` clean (no `shared:24` peer-group gap), `Procfs child atime` (`FindSulist`) `0/25` (Below threshold). Remaining single warning is the non-conclusive `Supercall key-length timing ratio` supporting heuristic on Linux 4.4. |
+
+---
+
+## Tested Application Compatibility Matrix (Live on `lavender`, v39.4 Final)
+
+> **Scope note:** Every row below was tested live on Redmi Note 7 (`lavender`, `Android 10`, Kernel `4.4.247-perf #14`, `SELinux Enforcing`) with cold launch + 9-22s detector dwell time and Activity/UI verification. **"Berjalan"** confirms the app clears its startup RASP/integrity checks and reaches its real interactive Home, Onboarding, or Login screen with 0 blocker dialogs and 0 process crashes. End-to-end authenticated OTP/PIN/payment transactions require live user credentials and are not automated.
+
+### Banking & E-Wallet Applications
+
+| Application | Package Name | Tested Version | Status (Live) | Verified Screen / Notes |
+| :--- | :--- | :--- | :---: | :--- |
+| **BRImo** | `id.co.bri.brimo` | `2.104.0` | **Berjalan** | Lolos Promon SHIELD & APSE, masuk ke `AskActivity` (Daftar Sekarang / Masuk), 0 crash. |
+| **Qita by BRI** | `id.co.bri.brimons` | `3.10.0` | **Berjalan** | Lolos startup tanpa crash/blocker. |
+| **Livin' by Mandiri** | `id.bmri.livin` | `3.10.0` | **Berjalan** | Lolos Promon SHIELD & AppZygote, masuk ke `MainActivity` (Buka Tabungan / Login), 0 crash. |
+| **Livin' Merchant** | `id.bmri.livinmerchant` | `1.6.1` | **Berjalan** | Masuk ke `BaseCompanyOnboardingActivity` (Daftar / Masuk), 0 crash. |
+| **SeaBank** | `id.co.bankbkemobile.digitalbank` | `3.58.0` | **Berjalan** | Masuk ke layar Get Started / Login / Sign Up with Shopee, 0 crash. |
+| **neobank** | `com.bnc.finance` | `3.7.51` | **Berjalan** | Masuk penuh ke `MainActivity` (beranda & personal account), 0 crash. |
+| **GoPay** | `com.gojek.gopay` | `2.26.1` | **Berjalan** | Masuk penuh ke `MainActivity` beranda aktif (saldo, QRIS, transfer), 0 crash. |
+| **ShopeePay** | `com.shopeepay.id` | `1.69.08` | **Berjalan** | Masuk penuh ke `HomeActivity_` (Top Up, Transfer, QRIS, SPayLater), 0 AntiScam blocker. |
+| **DANA** | `id.dana` | `2.156.1` | **Berjalan** | Masuk ke `OnboardingV2Activity` (input nomor telepon +62), 0 blocker. |
+| **OVO** | `ovo.id` | `3.174.0` | **Berjalan** | Masuk ke `WelcomeActivity` (Solusi Cerdas Finansial), 0 blocker. |
+| **LinkAja** | `com.telkom.mwallet` | `4.49.0` | **Berjalan** | Berjalan normal sampai dialog izin runtime, 0 blocker. |
+| **OCTO Mobile (CIMB Niaga)** | `id.co.cimbniaga.mobile.android` | `3.7.0` | **Terblokir** | Memicu Zimperium zDefend `ThreatBlockerUIActivity` (`OCTO:0583_01`) ~15-20 detik setelah dibuka lalu menutup proses aplikasi. |
+
+### E-Commerce, Retail & Telco Applications
+
+| Application | Package Name | Tested Version | Status (Live) | Verified Screen / Notes |
+| :--- | :--- | :--- | :---: | :--- |
+| **Shopee** | `com.shopee.id` | `3.88.15` | **Berjalan** | Lolos `SHPSSDK` startup, masuk ke onboarding/beranda (`HomeActivity`), 0 crash & 0 AntiScam blocker. |
+| **Tokopedia** | `com.tokopedia.tkpd` | `45.4.15` | **Berjalan** | Lolos ByteDance `libmetasec_ov.so` / `liboecsec_ov.so` / `libapplog_rust.so`, masuk penuh ke feed beranda & tombol Masuk. |
+| **Lazada** | `com.lazada.android` | `8.13.0` | **Berjalan** | Masuk ke `LazLoginActivity` (Login Google/FB/LINE/Nomor HP), 0 crash. |
+| **Alfagift** | `com.alfamart.alfagift` | `4.58.0` | **Berjalan** | Masuk ke `OnboardingActivity` (Masuk/Daftar), 0 crash. |
+| **Klik Indomaret** | `com.indomaret.klikindomaret` | `2612101` | **Berjalan** | Masuk ke layar onboarding (Gabung Sekarang / Lewati), 0 crash. |
+| **Indomaret Poinku** | `mypoin.indomaret.android` | `3.47.1` | **Berjalan** | Masuk ke `OnboardingActivity` (Daftar / Masuk), 0 crash. |
+| **Kopi Kenangan** | `com.kopikenangan` | `126.12.17` | **Berjalan** | Startup bersih tanpa crash/blocker. |
+| **MyTelkomsel** | `com.telkomsel.telkomselcm` | `9.4.1` | **Berjalan** | Masuk ke layar Izin & Pengaturan, 0 crash. |
+
+---
+
+## Multi-Profile (`App Profiles & Privacy`) Architecture & Leak Audit
+
+Multi-Profile di ROM Stealth (`com.android.stealthprofiles` + daemon rootless `sys_cfg_sync`/`sys_cfg_ctl` domain `u:r:sys_cfg_sync:s0` + `StealthProfileHook` + `libmediandk.so` + `mm/rom_stealth_prop.c`) memungkinkan **1 aplikasi memiliki banyak profil akun terisolasi penuh** tanpa aplikasi cloner pihak ketiga.
+
+### 1. Cara Kerja Pertukaran Profil (`cmd_switch`)
+Saat pengguna berpindah dari Profil A ke Profil B:
+1. Aplikasi target dihentikan (`am force-stop`), lalu mode pesawat diaktifkan sementara (`airplane_on` / `airplane_off`) untuk merotasi IP jaringan seluler.
+2. **Atomic Data Swap (Non-Destruktif)**: seluruh direktori `/data/data/<pkg>`, `/data/user_de/0/<pkg>`, dan `/sdcard/Android/data/<pkg>` dipindahkan secara atomik ke penyimpanan terisolasi per profil di `/data/misc/stealth_profiles/<pkg>/<profile>/`.
+3. **AndroidKeyStore Swap**: kunci per-UID di `/data/misc/keystore/user_0/<uid>_*` (Keystore 1.0) dan SQLite `/data/misc/keystore/persistent.sqlite` (Keystore 2.0) ikut diekspor dan ditukar per profil.
+4. **Hidden External Dotfiles Swap (`swap_sdcard_hidden`)**: file jejak persisten lintas instalasi di `/sdcard/` (termasuk `/Download`, `/Documents`, `/Pictures`, `/DCIM`) otomatis dipindahkan per profil.
+5. **Identity & Kernel Sync**: `settings_ssaid.xml`, `.stealth_profile.conf`, `.stealth_sprop` (shadow `prop_area`), dan `/proc/stealth_uid_map` langsung diperbarui sebelum aplikasi dijalankan kembali.
+
+### 2. Audit Kebocoran Multi-Profile (25+ Vektor Terisolasi vs Batas Hardware)
+
+| Kategori | Vektor / Sumber Data | Status Isolasi | Mekanisme Implementasi |
+| :--- | :--- | :---: | :--- |
+| **Penyimpanan & Kunci** | `/data/data/<pkg>`, `/data/user_de/0/<pkg>`, `/sdcard/Android/data/<pkg>` | **Terisolasi per Profil** | Atomic move + pemulihan `chown`/`SELinux context` di `sys_cfg_ctl`. |
+| **Penyimpanan Tersembunyi** | `.snssdk*`, `*snssdk_openudid*`, `*clientudid*`, `.bytedance*`, `.com.ss.*`, `.tt_*`, `.utdid*`, `.DataStorage`, `.UTSystemConfig`, `.turing*`, `.cuid*`, `.umeng*`, `.push_deviceid` | **Terisolasi per Profil** | `swap_sdcard_hidden()` di `sys_cfg_ctl` + opsi `STORAGE_ISOLATION=1` (pencabutan izin storage eksternal). |
+| **Android KeyStore** | `/data/misc/keystore/user_0/<uid>_*` & `persistent.sqlite` | **Terisolasi per Profil** | `swap_keystore_for_uid()` di `sys_cfg_ctl`. |
+| **OS & Google IDs** | `ANDROID_ID` (SSAID), `GAID`, `AppSetID`, `GSF android_id`, `boot_count`, `Phenotype_boot_count` | **Terisolasi per Profil** | `update_os_ssaid()` + `SettingsProvider` + `StealthProfileHook` (Binder `IAppSetIdCallback` & GSF cursor). |
+| **DRM Widevine** | Java `MediaDrm` & Native NDK `AMediaDrm_getPropertyByteArray("deviceUniqueId")` | **Terisolasi per Profil** | `StealthProfileHook` + `frameworks/av/media/ndk/NdkMediaDrm.cpp` (`libmediandk.so` 64-bit & 32-bit, SHA-256 identik bit-for-bit). |
+| **Build & System Props** | `Build.*`, `ro.product.*`, `ro.build.*`, `ro.serialno`, `ro.boot.serialno`, `/dev/__properties__/*` | **Terisolasi per Profil** | Zero-hole shadow `prop_area` trie di kernel (`mm/rom_stealth_prop.c`) + `StealthProfileHook`. |
+| **Kernel Hardware/Proc** | `/sys/devices/soc0/serial_number`, `/proc/sys/kernel/random/boot_id`, `/proc/uptime`, `CLOCK_BOOTTIME`, `/proc/cpuinfo` Hardware, `/proc/meminfo`, `statfs` | **Terisolasi per Profil** | `/proc/stealth_uid_map` per UID di `mm/rom_stealth_prop.c` + hook `fs/proc/*` & `fs/statfs.c`. |
+| **Jaringan & MAC** | Wi-Fi MAC (`WifiInfo`, `ioctl SIOCGIFHWADDR`, `/sys/class/net/*/address`, Netlink `RTM_GETLINK`), SSID/BSSID, `/proc/net/arp`, Bluetooth MAC/Name | **Terisolasi per Profil** | `stealth_lookup_net_mac()` di `net/core/{rtnetlink,net-sysfs,dev_ioctl}.c` + `net/ipv4/arp.c` + `StealthProfileHook`. |
+| **Telephony** | IMEI0/IMEI1 (valid Luhn), IMSI, ICCID, nomor SIM, `ro.ril.miui.imei*` | **Terisolasi per Profil** | `StealthProfileHook` + `sys_cfg_ctl` `.stealth_sprop`. |
+| **Lintas Aplikasi & UI** | Clipboard (`READ_CLIPBOARD`), Akun Google/ByteDance (`AccountManager`), `CustomTabs`, Sensor Vendor, Virtual Display | **Terisolasi per Profil** | `appops ignore` + local-only clip, `filterAccounts()`, `DisplayManager` filter, `getSpoofedSensorVendor()`. |
+| **Artefak Internal Stealth** | `.stealth_profile.conf`, `.stealth_sprop`, `stealth_profiles`, `stealth_uid_map`, `StealthBackups` | **Tersembunyi (Zero Leak)** | Disaring langsung di `rom_stealth_is_hidden_dirent()` (`fs/readdir.c`) dan `rom_stealth_is_blocked_name()` (`fs/open.c`). |
+| **GPU Fisik** | `GLES20.glGetString` / Vulkan (`Adreno (TM) 512`) | **Dibagi (Hardware Asli)** | Tidak di-spoof per profil agar tidak memicu inkonsistensi rendering/GPU. Gunakan preset `Stock` atau `Android 10 (Match)` untuk konsistensi maksimal. |
+| **Hardware TEE Root** | Keystore TEE Root Certificate & RKP Chain (`NATIVE_GREEN`) | **Dibagi (Hardware Asli)** | Sengaja dipertahankan asli (bukan fake software key per profil) agar lolos hardware attestation `A2`/`A7`/`A8`. |
+| **Kamera & Layar Fisik** | Spesifikasi `Camera2` & resolusi layar fisik (`1080x2340`) | **Dibagi (Hardware Asli)** | Konstanta perangkat keras fisik `lavender`. |
+| **IP Wi-Fi & Lokasi** | IP publik Wi-Fi / ISP & koordinat GPS | **Eksternal** | IP seluler dirotasi otomatis via toggle Airplane Mode saat switch profil; IP Wi-Fi memerlukan VPN/proxy terpisah; lokasi GPS memakai **Stealth GPS** (zero real-location leak). |
+
+---
+
+## Cakupan Perlindungan Khusus Shopee, ShopeePay & Tokopedia
+
+| Target & SDK Utama | Vektor Deteksi / Fingerprint yang Diaudit | Implementasi di ROM Stealth v39.4 |
+| :--- | :--- | :--- |
+| **Shopee (`v3.88.15`) & ShopeePay (`v1.69.08`)**<br>`libshpssdk.so` (`v500`/`v493`), `libshpssdk_bank.so`, `libtoolChecker.so`, `Aloeswood` | • Native `AMediaDrm_getPropertyByteArray("deviceUniqueId")`<br>• `Settings.Global` `boot_count` & `Phenotype_boot_count`<br>• `getNetLinkMac` (Netlink `RTM_GETLINK`) & `WifiInfo`<br>• `ro.boot.veritymode`, `ro.secureboot.lockstate`, `ro.boot.realme.*`<br>• `/sys/fs/selinux/ss/sidtab_hash_stats`, `/sdcard/{Fox,TWRP,XBackup,data/com.termux,Download/magisk*}`, `/data/misc/edxp`, `/data/system/{taichi,thanos}`, `/system/xposed.prop`<br>• `AppZygote` & `isolatedProcess` (`:wvvvuvww`) cross-view check<br>• `AntiScamActivity` sideload & screen sharing check | • Hook `NdkMediaDrm.cpp` (`libmediandk.so` 64+32 bit) sinkron dengan Java `MediaDrm`<br>• `StealthProfileHook` + `SettingsProvider` (uncacheable per-profile `boot_count`)<br>• `net/core/rtnetlink.c` + `net-sysfs.c` + `dev_ioctl.c` per-UID MAC<br>• Normalisasi lockstate props di `mm/rom_stealth_prop.c` & penyembunyian `ro.boot.realme.*` di profil non-Realme<br>• Pemblokiran path VFS/dirent di `mm/rom_stealth_prop.c` + SUSFS v2.4.0<br>• Konsistensi view `AppZygote` (Honeypot `[D1]`/`[D2]` PASS)<br>• Auto-Protect Hide App List + installer spoofing (`com.android.vending`) |
+| **Tokopedia (`v45.4.15`)**<br>ByteDance stack: `libmetasec_ov.so`, `liboecsec_ov.so`, `libpipo-security-sdk.so`, `libavocadoguard.so`, `libapplog_rust.so`, `liblynxsecurity.so` | • Dotfile UDID eksternal (`.snssdk*`, `*snssdk_openudid*`, `*clientudid*`, `.bytedance*`, `.com.ss.*`, `.tt_*`, `.push_deviceid`)<br>• Cross-app `AccountManager` (`bytedance` / `zhiliaoapp`)<br>• `AMediaDrm` Widevine + `SSAID` + `GAID` + `AppSetID` + `GSF`<br>• `/proc/sys/kernel/random/boot_id`, `/proc/uptime`, `/sys/devices/soc0/serial_number`, `statfs`, `meminfo`, `cpuinfo`<br>• Raw `SVC #0` `xattr` / `inotify_add_watch` / `/proc/net/{unix,tcp,tcp6}` / `sysinfo` / `/proc/%d/attr/prev` | • Pertukaran otomatis dotfile ByteDance di `sys_cfg_ctl` (`HIDDEN_PATS` + `swap_sdcard_hidden`)<br>• Penyaringan akun `bytedance`/`zhiliaoapp` di `StealthProfileHook.filterAccounts()`<br>• Isolasi penuh seluruh ID OS/Google/DRM per profil<br>• Isolasi kernel per-UID via `/proc/stealth_uid_map`<br>• Penyaringan kernel raw `SVC #0` di `fs/xattr.c`, `inotify_user.c`, `af_unix.c`, `tcp_ipv4.c`, `tcp_ipv6.c`, `kernel/sys.c`, dan `fs/proc/base.c` |
 
 ---
 
 ## Installation & Update Guide
 
-### Dirty Flash (Updating to Latest Final `v38 + ROM Stealth v39.3`, Data & Profiles Preserved)
+> **Penting:** Build ini adalah **Vanilla** (tanpa `addon.d` demi kebersihan stealth). Selalu flash ulang `PixelGApps-Core-Q-lavender.zip` langsung setelah flash ROM, dan **selalu gunakan Custom Recovery (TWRP / OrangeFox)**.
 
-> **Note:** This is a Vanilla build with `addon.d` removed for stealth hygiene. Always re-flash GApps right after dirty-flashing the ROM.
+### Dirty Flash (Update dari v38 / v39.x, Data & Profil Tetap Aman)
 
-1. Copy `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` and `NikGapps-core-arm64-10-20260204-signed.zip` to `/sdcard/`.
-2. Boot into Custom Recovery (OrangeFox / TWRP).
-3. **Do NOT wipe Data.**
-4. Flash `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip`.
-5. Immediately flash `NikGapps-core-arm64-10-20260204-signed.zip` (without rebooting in between).
-6. *(Optional, recommended for stealth)* Remove GApps leftovers in Recovery Terminal:
-   ```sh
-   mount /system_root 2>/dev/null || mount /system 2>/dev/null
-   rm -rf /system_root/system/addon.d /system_root/system/etc/nikgapps_logs /system/addon.d /system/etc/nikgapps_logs /sdcard/NikGapps
-   ```
-7. Wipe **Dalvik / ART Cache** and **Cache** only.
-8. Reboot System.
+1. Salin `Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip` dan `PixelGApps-Core-Q-lavender.zip` ke `/sdcard/`.
+2. Masuk ke **TWRP / OrangeFox Recovery**.
+3. **Jangan wipe Data.**
+4. Flash `Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip`.
+5. Langsung flash `PixelGApps-Core-Q-lavender.zip` tanpa reboot di antara keduanya.
+6. Wipe **Dalvik / ART Cache** dan **Cache** saja.
+7. **Reboot System.**
 
-### Clean Flash (Coming from Another ROM)
+### Clean Flash (Dari ROM Lain)
 
-1. Boot into Custom Recovery (OrangeFox / TWRP).
-2. Wipe **Dalvik / ART Cache**, **Cache**, **System**, **Vendor**, and **Data**.
-3. Flash `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip`.
-4. Flash `NikGapps-core-arm64-10-20260204-signed.zip`.
-5. Format Data (`yes`) if migrating from an encrypted ROM (this build keeps `/data` decrypted by default via `encryptable=footer`).
-6. Reboot System.
+1. Masuk ke **TWRP / OrangeFox Recovery**.
+2. Wipe **Dalvik / ART Cache**, **Cache**, **System**, **Vendor**, dan **Data**.
+3. Flash `Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip`.
+4. Flash `PixelGApps-Core-Q-lavender.zip`.
+5. **Format Data** (`yes`) jika berpindah dari ROM terenkripsi (build ini mempertahankan `/data` decrypted lewat `encryptable=footer`).
+6. **Reboot System.**
 
-### Recommended `StealthProfiles` Settings
-
-- Use `Stock` or a preset labeled **`Android 10 (Match)`** in `DevicePickerActivity` so the spoofed Android release matches Android 10 (`SDK 29`).
+### Rekomendasi Pengaturan `ROM Stealth` & `App Profiles`
+- Biarkan **Auto-Protect All User Apps** dalam posisi **ON** (aktif otomatis untuk seluruh aplikasi lama maupun baru terpasang).
+- Di **App Profiles & Privacy**, gunakan profil `Stock` atau preset bertanda **`Android 10 (Match)`** agar versi Android dan GPU tetap konsisten dengan `lavender` (`SDK 29`).
 
 ---
 
 ## Repository Contents
 
-- `screenshots/`: 12 live hardware screenshots captured on Redmi Note 7 (`lavender`).
-- `patches/`: Reference unified diffs exported from the `lavender` build tree (`device_xiaomi_lavender.patch`, `kernel_lavender_v38.patch`, `frameworks_v38_display_location.patch`).
-- `scripts/`: `apply_v38_grab_stealth.py` patch script for v38 hardening.
-- `Changelog.txt`: Full version history from `v35` through `v38`.
+- `screenshots/`: 15 live hardware screenshots terbaru dari Redmi Note 7 (`lavender`, v39.4 Final).
+- `patches/`: Reference diffs dan sumber patch dari `v38` hingga `v39_4_final/`.
+- `scripts/`: Script patching & otomasi build.
+- `PORTING_GUIDE.md`: Panduan porting ROM Stealth ke perangkat / basis ROM lain.
+- `Changelog.txt`: Riwayat pembaruan lengkap dalam format kartu v38 (`/system/etc/Changelog.txt`).
