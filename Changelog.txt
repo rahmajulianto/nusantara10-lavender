@@ -1,3 +1,11 @@
+=== 2026-12-30 (v38 Repack / ROM Stealth v39.2 / BakaSU 42701 + SUSFS v2.4.0 + BRENE) ===
+- Kernel: upgraded to latest BakaSU (42701) + SUSFS v2.4.0 (NonGKI_Kernel_Build_2nd), clean build without debug traces.
+- Native BRENE + SUSFS v2.4.0 integrated into sys_cfg_sync + sys_fs_ctl with dynamic priority UID refresh (pm list packages -U) so newly installed apps are covered globally without reboot.
+- SettingsProvider hardened to hide always_strong_* and rom_stealth_* from bulk settings queries.
+- Christmas MD3 Settings UI (Settings_patched_native.apk) preserved bit-for-bit (About Phone, Christmas theme, AlwaysStrong MD3) + added Stay Awake on USB toggle under ROM Stealth -> Rescue & Runtime.
+- Verified on lavender (ea62716): SELinux Enforcing, Duck Detector 0 Danger / 0 Warning / 22 Ready, BRImo / Livin / GoPay / ShopeePay / Settings / StealthLocation working.
+- Added PORTING_GUIDE.md for porting ROM Stealth + AlwaysStrong + BakaSU + SUSFS v2.4.0 + BRENE to other devices/ROMs.
+
 NusantaraProject 5.8 LTS MOD "Tangkuban Perahu" | Redmi Note 7 (lavender)
 Maintainer: @admsoloraya
 Android 10 (API 29) | Kernel Linux 4.4.247-perf (BakaSU + ROM Stealth) | SELinux Enforcing
