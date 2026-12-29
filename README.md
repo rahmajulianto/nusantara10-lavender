@@ -1,5 +1,19 @@
 # NusantaraProject 5.8 LTS MOD "Tangkuban Perahu" for Redmi Note 7 (`lavender`)
 
+## Latest Release: v38 + ROM Stealth v39.4 Final (30 Dec 2026)
+
+- **ROM OTA ZIP**: `Nusantara-EOL-lavender-30122026-v38-ROMStealth-v39.4-BakaSU42701-SUSFSv240-BRENE-Final.zip` (`980,090,083` bytes)
+  - SHA-256: `6dd9dec53088ce49302fb30f20ca0adabec44aabaab28d2805b2a82d645a6f13`
+- **GApps ZIP**: `PixelGApps-Core-Q-lavender.zip` (`82 MB`)
+  - SHA-256: `3df787912a00861d1be53e742b2f72de074f8aaee7671d5f383e263923f4eda8`
+- **Kernel**: `4.4.247-perf #14` (BakaSU `42701` + SUSFS `v2.4.0` + BRENE native hardening, SELinux `Enforcing`)
+- **Highlights**:
+  - **Auto-Protect Apps (Zero Manual Input)**: ON by default across Hide Dev/ADB, Hide Mock Location, Hide App List, and Hide Accessibility, with instant `ACTION_PACKAGE_ADDED` enrollment, optional Auto-Isolate New App Profiles, and Auto-Protect Exclusions picker.
+  - **Raw `SVC #0` & Shopee/ShopeePay Hardening**: Kernel filtering for `xattr`, `inotify_add_watch`, `/proc/net/{unix,tcp,tcp6}`, `sysinfo`, `/proc/%d/attr/prev`, `/dev/__properties__/*`, plus native NDK `AMediaDrm_getPropertyByteArray("deviceUniqueId")` (`libmediandk.so` 64+32-bit) and per-profile `boot_count` / `Phenotype_boot_count`.
+  - **Detector Verification on Redmi Note 7 (`lavender`, Android 10)**: Honeypot Detector v2.6.1 `Attest/TEE: PASS (0/100)` + `VFS/Kernel: PASS (0/100)` (`[C5]`, `[B6]` x2, `[B14]` all CLEAN); Duck Detector `0 Danger` (`Mount` clean, `FindSulist` `0/25`); Shopee, ShopeePay, BRImo, Livin', GoPay all verified launching cleanly with 0 crashes.
+  - **UI/UX Polish**: Zero-crash / zero-flicker Settings (`NadClearSystemOverlay` opaque surfaces), cohesive Christmas MD3 About Phone redesign, updated in-Settings v38 card Changelog, restored Stealth GPS launcher icon, and working Stay Awake on USB without enabling Developer Options.
+
+
 Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release-keys`, Christmas Edition + ROM Stealth) maintained by **@admsoloraya**.
 
 ## Latest Verified Build (`v38 + ROM Stealth v39.3 + AlwaysStrong + BakaSU/SUSFS v1.5.5` / 29 Dec 2026)

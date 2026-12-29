@@ -1,23 +1,23 @@
-#TITLE: Nusantara 5.8 • Christmas Edition
-#SUBTITLE: Redmi Note 7 (lavender) • 30 Dec 2026 • v38 Repack / ROM Stealth v39.2
+#TITLE: Nusantara 5.8 · Christmas Edition
+#SUBTITLE: Redmi Note 7 (lavender) · 30 Dec 2026 · ROM Stealth v39.4 Final
 
-[Kernel & SUSFS v2.4.0]
-- Upgraded kernel to latest BakaSU (42701) + SUSFS v2.4.0 (NonGKI_Kernel_Build_2nd)
-- Clean Linux 4.4.247-perf build with SELinux Enforcing and zero diagnostic hooks
-- Merged per-UID /dev/__properties__, mount hiding, and OEM marker isolation
+[Auto-Protect Apps (Zero Manual Input)]
+- Added unified Auto-Protect All User Apps switch (ON by default) across Hide Dev/ADB, Hide Mock Location, Hide App List, and Hide Accessibility
+- Newly installed user apps are protected immediately via ACTION_PACKAGE_ADDED without manual per-app configuration
+- Added optional Auto-Isolate New App Profiles switch and Auto-Protect Exclusions picker inside Settings -> ROM Stealth
 
-[ROM Stealth v39.2 & BRENE]
-- Integrated native BRENE + SUSFS v2.4.0 hardening into sys_cfg_sync + sys_fs_ctl
-- Global coverage for all apps (UID >= 10000) with dynamic package refresh (no reboot needed)
-- Hardened SettingsProvider to filter always_strong_* and rom_stealth_* from bulk queries
-- Zero-Real-Location-Leak StealthLocation engine with anti-kill keepalive
+[Kernel, BakaSU & SUSFS v2.4.0 Hardening]
+- Kernel Linux 4.4.247-perf with BakaSU (42701), SUSFS v2.4.0 (NonGKI_Kernel_Build_2nd), and native BRENE hardening in sys_cfg_sync
+- Closed raw SVC #0 vectors: fs/xattr.c (getxattr/lgetxattr/listxattr & security.selinux sanitization), inotify_add_watch, /proc/net/{unix,tcp,tcp6}, sysinfo(2), /proc/%d/attr/prev, and /dev/__properties__/* trie
+- Fixed Honeypot Detector VFS/Kernel [C5] mount topology, [B6] priority anchor consistency, and [B14] priority timing step (0/100 CLEAN)
+- Fixed Mount peer-group parity and restored StealthLocation (Stealth GPS) launcher icon via Launcher3 SUSFS UID exemption
 
-[Play Integrity & AlwaysStrong Native]
-- Native AlwaysStrong Play Integrity panel embedded directly in Settings -> ROM Stealth
-- Integrated RKP-Mfr-Auto-Match and per-app target isolation (zero hooks when OFF)
-- Verified Duck Detector 0 Danger / 0 Warning / 22 Ready, BRImo, Livin, GoPay, ShopeePay
+[Shopee, ShopeePay & Banking Hardening]
+- Hooked native NDK AMediaDrm_getPropertyByteArray("deviceUniqueId") in libmediandk.so (64/32-bit) bit-identical to Java MediaDrm
+- Isolated boot_count and Phenotype_boot_count per profile; enforced lockstate props and expanded VFS/dirent probe blocking
+- Verified Play Integrity via native AlwaysStrong + RKP-Mfr-Auto-Match (zero hooks when disabled)
 
 [UI/UX & System Polish]
-- Fixed page-transition flicker across Settings, About Phone, System, and system dialogs
-- Compacted Material Design 3 headers, cards, and spacing while keeping Christmas theme
-- Added Stay Awake on USB toggle in ROM Stealth with USB data-state detection in PowerManagerService
+- Redesigned About Phone cards, telemetry tiles, and grouped MD3 preference surfaces matching Christmas MD3 theme
+- Fixed SettingsHomepageActivity startup crash and eliminated page transition flicker (opaque surfaces, removed FLAG_SHOW_WALLPAPER)
+- Fixed Stay Awake on USB toggle in ROM Stealth -> Rescue & Runtime via UsbManager.ACTION_USB_STATE without Developer Options
