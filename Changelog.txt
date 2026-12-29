@@ -3,14 +3,28 @@ Maintainer: @admsoloraya
 Android 10 (API 29) | Kernel Linux 4.4.247-perf (BakaSU + ROM Stealth) | SELinux Enforcing
 
 ========================================================================
-v38 + ROM Stealth v39.2 + AlwaysStrong + BakaSU/SUSFS v1.5.5 Final (2026-12-29)
+v38 + ROM Stealth v39.3 + AlwaysStrong + BakaSU/SUSFS v1.5.5 Final (2026-12-29)
 ========================================================================
-ZIP: Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip (935 MB / 980,094,153 B)
-SHA-256: 163b40aa531c7701ad5ae290ed8cbaaa5d055c68f6a0ae89ef87032ed3485abe
+ZIP: Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip (935 MB / 980,048,877 B)
+SHA-256: 1132bf8467fa2c118dfd6b5fcef53590bce041008e2c63a85560fe247c379914
 Boot Image: boot_bakasu_susfs_v5.img (SHA-256: 48c27bf81e10ed7a963eba0d70cf3fae42e7ff903501e5ae69a7f9627cdcbc81)
 Kernel: Linux 4.4.247-perf #10 SMP PREEMPT Tue Dec 29 09:46:30 UTC 2026 (BakaSU + SUSFS v1.5.5)
 
 Added / Fixed:
+- ShopeePay Login Fix (error: 90309999 / action_type: 2) - Zero-Inline-Hook
+  Native Prop Sync (bionic + libandroid_runtime + StealthProfileHook):
+  - Removed System.loadLibrary("android_prop_compat") from StealthProfileHook
+    (both spoofed DEEP_NATIVE and isolatedProcess paths), eliminating ARM64
+    inline .text patching on 10 libc.so functions and linker64 solist vs
+    /proc/self/maps hidden-library mismatch.
+  - Moved isolatedProcess kernel prctl(0x53544C54) config reader into
+    libandroid_runtime.so (SystemProperties.readStealthKernelConf()).
+  - Routed DEEP_NATIVE spoofed props cleanly via Bionic
+    __bionic_set_process_prop_overrides() (bumped kAsMaxProps 64 -> 256,
+    key[96], PROP_VALUE_MAX-safe return length) alongside kernel
+    /dev/__properties__/* trie patching, while keeping ro.board.platform
+    intact in native lookup so libhardware/gralloc.sdm660.so/Adreno
+    RenderThread never fails on cross-SoC spoofed profiles.
 - Native AlwaysStrong Engine (AlwaysStrongEngine.java + KeyStore.java +
   native Settings MD3 Christmas UI + RKP Manufacturer Auto-Match):
   full zero-Zygisk Play Integrity (PIF + Keybox attestation chain forger)
@@ -43,6 +57,9 @@ Added / Fixed:
   nadclear themes) hidden from non-system apps.
 
 Verified Live (ea62716 / Redmi Note 7 lavender):
+- ShopeePay (com.shopeepay.id): passes LoginWithPhoneActivity ->
+  OtpVerifyActivity cleanly with zero error 90309999 in BOTH default
+  profile and spoofed TEST12 (Mi MIX 3 5G) with Deep Native Property Sync ON.
 - Duck Detector: 0 Danger, 0 Warning, 22 Ready, 0 Pending, Overview Clear.
 - Play Integrity (Play Store Developer Check): Device is certified,
   [MEETS_BASIC_INTEGRITY, MEETS_DEVICE_INTEGRITY, MEETS_STRONG_INTEGRITY].
@@ -50,7 +67,7 @@ Verified Live (ea62716 / Redmi Note 7 lavender):
   welcome screen (0 crashes).
 - Livin' by Mandiri (id.bmri.livin): launches cleanly to Mulai Sekarang
   welcome screen (0 crashes).
-- GoPay, ShopeePay, Play Store, StealthLocation: all running with 0
+- GoPay, Play Store, StealthLocation, StealthProfiles: all running with 0
   SIGSEGV and 0 FATAL EXCEPTION.
 
 ========================================================================

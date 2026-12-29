@@ -2,14 +2,17 @@
 
 Pure Vanilla Android 10 (`nad_lavender-user`, SELinux `Enforcing`, `user/release-keys`, Christmas Edition + ROM Stealth) maintained by **@admsoloraya**.
 
-## Latest Verified Build (`v38 + ROM Stealth v39.2 + AlwaysStrong + BakaSU/SUSFS v1.5.5` / 29 Dec 2026)
+## Latest Verified Build (`v38 + ROM Stealth v39.3 + AlwaysStrong + BakaSU/SUSFS v1.5.5` / 29 Dec 2026)
 
-- **ROM ZIP**: `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` (`935 MB`)
-- **SHA-256**: `163b40aa531c7701ad5ae290ed8cbaaa5d055c68f6a0ae89ef87032ed3485abe`
+- **ROM ZIP**: `Nusantara-EOL-lavender-28122026-v38-ROMStealth-v39.1-AlwaysStrong-Final.zip` (`935 MB` / `980,048,877 B`)
+- **SHA-256**: `1132bf8467fa2c118dfd6b5fcef53590bce041008e2c63a85560fe247c379914`
 - **Kernel**: `Linux 4.4.247-perf #10` (BakaSU + SUSFS v1.5.5 + ROM Stealth v39.2, commit `0ea8211a`, `boot.img` SHA-256 `48c27bf81e10ed7a963eba0d70cf3fae42e7ff903501e5ae69a7f9627cdcbc81`)
 - **Play Integrity**: `Device is certified` + `[MEETS_BASIC_INTEGRITY, MEETS_DEVICE_INTEGRITY, MEETS_STRONG_INTEGRITY]` (native `AlwaysStrongEngine`, zero Zygisk, native MD3 Christmas Settings UI + RKP Manufacturer Auto-Match)
 - **Duck Detector**: `0 Danger`, `0 Warning`, `22 Ready`, `0 Pending`, `Overview: Clear`
-- **Banking & Wallet Live Check (`lavender`)**: `BRImo` (`id.co.bri.brimo`) and `Livin' by Mandiri` (`id.bmri.livin`) pass Promon SHIELD / DexGuard and reach welcome/login UI cleanly (`0` crashes); `GoPay`, `ShopeePay`, `Play Store`, and `StealthLocation` run with `0` `SIGSEGV`.
+- **Banking & Wallet Live Check (`lavender`)**:
+  - `ShopeePay` (`com.shopeepay.id`): passes phone login (`LoginWithPhoneActivity` -> `OtpVerifyActivity`) cleanly with zero `error: 90309999` in both `default` and spoofed `TEST12` (`Mi MIX 3 5G`) profiles with `Deep Native Property Sync = ON` (zero `libandroid_prop_compat.so` inline-hooking of `libc.so`).
+  - `BRImo` (`id.co.bri.brimo`) and `Livin' by Mandiri` (`id.bmri.livin`) pass Promon SHIELD / DexGuard and reach welcome/login UI cleanly (`0` crashes).
+  - `GoPay`, `Play Store`, `StealthLocation`, and `StealthProfiles` run cleanly with `0` `SIGSEGV`.
 - **Full Patch Export**: [`patches/v39_2_alwaysstrong_final/`](patches/v39_2_alwaysstrong_final/) + [`scripts/repack_v38_full_native.sh`](scripts/repack_v38_full_native.sh).
 
 ### Previous Build (`v38 + ROM Stealth v39 MockFix v2` / 28 Dec 2026)

@@ -1,5 +1,5 @@
 diff --git a/libc/bionic/system_property_api.cpp b/libc/bionic/system_property_api.cpp
-index 051bc4c..6d1e139 100644
+index 051bc4c..77f045d 100644
 --- a/libc/bionic/system_property_api.cpp
 +++ b/libc/bionic/system_property_api.cpp
 @@ -34,6 +34,69 @@
@@ -12,11 +12,11 @@ index 051bc4c..6d1e139 100644
 +
 +namespace {
 +struct AsPropEntry {
-+  char key[64];
++  char key[96];
 +  char value[256];
 +  uint32_t serial;
 +};
-+static constexpr size_t kAsMaxProps = 64;
++static constexpr size_t kAsMaxProps = 256;
 +static AsPropEntry g_as_props[kAsMaxProps];
 +static size_t g_as_prop_count = 0;
 +static _Atomic(bool) g_as_props_active = false;
@@ -72,7 +72,7 @@ index 051bc4c..6d1e139 100644
  static SystemProperties system_properties;
  static_assert(__is_trivially_constructible(SystemProperties),
                "System Properties must be trivially constructable");
-@@ -66,11 +129,19 @@ uint32_t __system_property_area_serial() {
+@@ -66,11 +129,20 @@ uint32_t __system_property_area_serial() {
  
  __BIONIC_WEAK_FOR_NATIVE_BRIDGE
  const prop_info* __system_property_find(const char* name) {
@@ -86,13 +86,14 @@ index 051bc4c..6d1e139 100644
  int __system_property_read(const prop_info* pi, char* name, char* value) {
 +  if (const AsPropEntry* e = AsFromPropInfo(pi)) {
 +    if (name) strlcpy(name, e->key, PROP_NAME_MAX);
++    size_t len = strlen(e->value);
 +    if (value) strlcpy(value, e->value, PROP_VALUE_MAX);
-+    return strlen(e->value);
++    return len >= PROP_VALUE_MAX ? (PROP_VALUE_MAX - 1) : len;
 +  }
    return system_properties.Read(pi, name, value);
  }
  
-@@ -79,11 +150,19 @@ void __system_property_read_callback(const prop_info* pi,
+@@ -79,11 +151,20 @@ void __system_property_read_callback(const prop_info* pi,
                                       void (*callback)(void* cookie, const char* name,
                                                        const char* value, uint32_t serial),
                                       void* cookie) {
@@ -106,13 +107,14 @@ index 051bc4c..6d1e139 100644
  __BIONIC_WEAK_FOR_NATIVE_BRIDGE
  int __system_property_get(const char* name, char* value) {
 +  if (const AsPropEntry* e = AsFindOverride(name)) {
++    size_t len = strlen(e->value);
 +    if (value) strlcpy(value, e->value, PROP_VALUE_MAX);
-+    return strlen(e->value);
++    return len >= PROP_VALUE_MAX ? (PROP_VALUE_MAX - 1) : len;
 +  }
    return system_properties.Get(name, value);
  }
  
-@@ -100,6 +179,9 @@ int __system_property_add(const char* name, unsigned int namelen, const char* va
+@@ -100,6 +181,9 @@ int __system_property_add(const char* name, unsigned int namelen, const char* va
  
  __BIONIC_WEAK_FOR_NATIVE_BRIDGE
  uint32_t __system_property_serial(const prop_info* pi) {

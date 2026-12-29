@@ -597,23 +597,29 @@ index 8587a26d..78fa8ebb 100644
      }
  
 diff --git a/core/java/android/os/SystemProperties.java b/core/java/android/os/SystemProperties.java
-index 45384105..1c3626c5 100644
+index 45384105..8fb86b65 100644
 --- a/core/java/android/os/SystemProperties.java
 +++ b/core/java/android/os/SystemProperties.java
-@@ -96,6 +96,12 @@ public class SystemProperties {
+@@ -96,6 +96,18 @@ public class SystemProperties {
      private static native void native_set(String key, String def);
      private static native void native_add_change_callback();
      private static native void native_report_sysprop_change();
 +    private static native void native_set_process_prop_overrides(String[] keys, String[] values);
++    private static native String native_read_stealth_kernel_conf();
 +
 +    /** @hide */
 +    public static void setProcessNativeProps(String[] keys, String[] values) {
 +        native_set_process_prop_overrides(keys, values);
 +    }
++
++    /** @hide */
++    public static String readStealthKernelConf() {
++        return native_read_stealth_kernel_conf();
++    }
  
      /**
       * Get the String value for the given {@code key}.
-@@ -109,7 +115,11 @@ public class SystemProperties {
+@@ -109,7 +121,11 @@ public class SystemProperties {
      @TestApi
      public static String get(@NonNull String key) {
          if (TRACK_KEY_ACCESS) onKeyAccess(key);
@@ -626,7 +632,7 @@ index 45384105..1c3626c5 100644
      }
  
      /**
-@@ -126,7 +136,11 @@ public class SystemProperties {
+@@ -126,7 +142,11 @@ public class SystemProperties {
      @TestApi
      public static String get(@NonNull String key, @Nullable String def) {
          if (TRACK_KEY_ACCESS) onKeyAccess(key);
@@ -639,7 +645,7 @@ index 45384105..1c3626c5 100644
      }
  
      /**
-@@ -141,7 +155,11 @@ public class SystemProperties {
+@@ -141,7 +161,11 @@ public class SystemProperties {
      @SystemApi
      public static int getInt(@NonNull String key, int def) {
          if (TRACK_KEY_ACCESS) onKeyAccess(key);
@@ -652,7 +658,7 @@ index 45384105..1c3626c5 100644
      }
  
      /**
-@@ -156,7 +174,7 @@ public class SystemProperties {
+@@ -156,7 +180,7 @@ public class SystemProperties {
      @SystemApi
      public static long getLong(@NonNull String key, long def) {
          if (TRACK_KEY_ACCESS) onKeyAccess(key);
@@ -661,7 +667,7 @@ index 45384105..1c3626c5 100644
      }
  
      /**
-@@ -177,7 +195,7 @@ public class SystemProperties {
+@@ -177,7 +201,7 @@ public class SystemProperties {
      @TestApi
      public static boolean getBoolean(@NonNull String key, boolean def) {
          if (TRACK_KEY_ACCESS) onKeyAccess(key);
@@ -952,19 +958,21 @@ index 1f000d74..964daa11 100644
      // SystemClock doesn't have an implementation for these that we can directly call
      { "currentThreadTimeMillis", "()J",
 diff --git a/core/jni/android_os_SystemProperties.cpp b/core/jni/android_os_SystemProperties.cpp
-index 9ec75177..94eb1d55 100644
+index 9ec75177..a820fca8 100644
 --- a/core/jni/android_os_SystemProperties.cpp
 +++ b/core/jni/android_os_SystemProperties.cpp
-@@ -27,6 +27,8 @@
+@@ -27,6 +27,10 @@
  #include <nativehelper/JNIHelp.h>
  #include <nativehelper/ScopedPrimitiveArray.h>
  #include <nativehelper/ScopedUtfChars.h>
 +#include <dlfcn.h>
++#include <sys/syscall.h>
++#include <unistd.h>
 +#include <vector>
  
  namespace android
  {
-@@ -152,6 +154,50 @@ void SystemProperties_report_sysprop_change(JNIEnv /**env*/, jobject /*clazz*/)
+@@ -152,6 +156,63 @@ void SystemProperties_report_sysprop_change(JNIEnv /**env*/, jobject /*clazz*/)
      report_sysprop_change();
  }
  
@@ -1012,15 +1020,30 @@ index 9ec75177..94eb1d55 100644
 +    fn(kPtrs.data(), vPtrs.data(), kPtrs.size());
 +}
 +
++jstring SystemProperties_read_stealth_kernel_conf(JNIEnv *env, jobject /*clazz*/)
++{
++    char buf[16384];
++    long n = syscall(SYS_prctl, static_cast<unsigned long>(0x53544C54UL),
++                     reinterpret_cast<unsigned long>(buf),
++                     static_cast<unsigned long>(sizeof(buf)), 0UL, 0UL);
++    if (n <= 0 || static_cast<size_t>(n) >= sizeof(buf)) {
++        return nullptr;
++    }
++    buf[n] = 0;
++    return env->NewStringUTF(buf);
++}
++
  }  // namespace
  
  int register_android_os_SystemProperties(JNIEnv *env)
-@@ -174,6 +220,8 @@ int register_android_os_SystemProperties(JNIEnv *env)
+@@ -174,6 +235,10 @@ int register_android_os_SystemProperties(JNIEnv *env)
            (void*) SystemProperties_add_change_callback },
          { "native_report_sysprop_change", "()V",
            (void*) SystemProperties_report_sysprop_change },
 +        { "native_set_process_prop_overrides", "([Ljava/lang/String;[Ljava/lang/String;)V",
 +          (void*) SystemProperties_set_process_prop_overrides },
++        { "native_read_stealth_kernel_conf", "()Ljava/lang/String;",
++          (void*) SystemProperties_read_stealth_kernel_conf },
      };
      return RegisterMethodsOrDie(env, "android/os/SystemProperties",
                                  method_table, NELEM(method_table));
@@ -1056,6 +1079,15 @@ index 0c8caa92..3b739c98 100644
 +          android:color="#FFB91C1C" />
 +    <item android:color="#55166534" />
  </selector>
+diff --git a/core/res/res/drawable-nodpi/custom_default_wallpaper.png b/core/res/res/drawable-nodpi/custom_default_wallpaper.png
+index ce546f0a..2c894b4f 100644
+Binary files a/core/res/res/drawable-nodpi/custom_default_wallpaper.png and b/core/res/res/drawable-nodpi/custom_default_wallpaper.png differ
+diff --git a/core/res/res/drawable-sw600dp-nodpi/custom_default_wallpaper.png b/core/res/res/drawable-sw600dp-nodpi/custom_default_wallpaper.png
+index af8e2512..2c894b4f 100644
+Binary files a/core/res/res/drawable-sw600dp-nodpi/custom_default_wallpaper.png and b/core/res/res/drawable-sw600dp-nodpi/custom_default_wallpaper.png differ
+diff --git a/core/res/res/drawable-sw720dp-nodpi/custom_default_wallpaper.png b/core/res/res/drawable-sw720dp-nodpi/custom_default_wallpaper.png
+index cb00d82a..2c894b4f 100644
+Binary files a/core/res/res/drawable-sw720dp-nodpi/custom_default_wallpaper.png and b/core/res/res/drawable-sw720dp-nodpi/custom_default_wallpaper.png differ
 diff --git a/core/res/res/drawable/btn_colored_material.xml b/core/res/res/drawable/btn_colored_material.xml
 index 7ba21e84..475df23c 100644
 --- a/core/res/res/drawable/btn_colored_material.xml
