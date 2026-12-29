@@ -1,0 +1,209 @@
+diff --git a/drivers/block/loop.c b/drivers/block/loop.c
+index aa7895f2..8e10aeb5 100644
+--- a/drivers/block/loop.c
++++ b/drivers/block/loop.c
+@@ -773,6 +773,13 @@ static ssize_t loop_attr_backing_file_show(struct loop_device *lo, char *buf)
+ 	if (IS_ERR_OR_NULL(p))
+ 		ret = PTR_ERR(p);
+ 	else {
++		/* rom_stealth_loop_backing */
++		if ((from_kuid(&init_user_ns, current_uid()) % 100000U) >= 10000U &&
++		    (strstr(p, "/data/adb") || strstr(p, "magisk") ||
++		     strstr(p, "kernelsu") || strstr(p, "bakasu") ||
++		     strstr(p, "apatch") || strstr(p, "modules") ||
++		     strstr(p, "stealth")))
++			return -ENOENT;
+ 		ret = strlen(p);
+ 		memmove(buf, p, ret);
+ 		buf[ret++] = '\n';
+diff --git a/drivers/mmc/core/mmc.c b/drivers/mmc/core/mmc.c
+index b1678ec5..f918480e 100644
+--- a/drivers/mmc/core/mmc.c
++++ b/drivers/mmc/core/mmc.c
+@@ -13,6 +13,8 @@
+ #include <linux/err.h>
+ #include <linux/of.h>
+ #include <linux/slab.h>
++#include <linux/cred.h>
++#include <linux/rom_stealth.h>
+ #include <linux/stat.h>
+ #include <linux/pm_runtime.h>
+ 
+@@ -806,8 +808,17 @@ static int mmc_compare_ext_csds(struct mmc_card *card, unsigned bus_width)
+ 	return err;
+ }
+ 
+-MMC_DEV_ATTR(cid, "%08x%08x%08x%08x\n", card->raw_cid[0], card->raw_cid[1],
+-	card->raw_cid[2], card->raw_cid[3]);
++static ssize_t mmc_cid_show(struct device *dev, struct device_attribute *attr, char *buf)
++{
++	struct mmc_card *card = mmc_dev_to_card(dev);
++	u32 cid[4];
++
++	if (rom_stealth_get_mmc_cid(from_kuid(&init_user_ns, current_uid()), cid))
++		return snprintf(buf, PAGE_SIZE, "%08x%08x%08x%08x\n", cid[0], cid[1], cid[2], cid[3]);
++	return snprintf(buf, PAGE_SIZE, "%08x%08x%08x%08x\n", card->raw_cid[0], card->raw_cid[1],
++		card->raw_cid[2], card->raw_cid[3]);
++}
++static DEVICE_ATTR(cid, S_IRUGO, mmc_cid_show, NULL);
+ MMC_DEV_ATTR(csd, "%08x%08x%08x%08x\n", card->raw_csd[0], card->raw_csd[1],
+ 	card->raw_csd[2], card->raw_csd[3]);
+ MMC_DEV_ATTR(date, "%02d/%04d\n", card->cid.month, card->cid.year);
+diff --git a/drivers/mmc/core/sd.c b/drivers/mmc/core/sd.c
+index f24c6ad7..287ef365 100644
+--- a/drivers/mmc/core/sd.c
++++ b/drivers/mmc/core/sd.c
+@@ -13,6 +13,8 @@
+ #include <linux/err.h>
+ #include <linux/sizes.h>
+ #include <linux/slab.h>
++#include <linux/cred.h>
++#include <linux/rom_stealth.h>
+ #include <linux/stat.h>
+ #include <linux/pm_runtime.h>
+ 
+@@ -747,8 +749,17 @@ out:
+ 	return err;
+ }
+ 
+-MMC_DEV_ATTR(cid, "%08x%08x%08x%08x\n", card->raw_cid[0], card->raw_cid[1],
+-	card->raw_cid[2], card->raw_cid[3]);
++static ssize_t mmc_cid_show(struct device *dev, struct device_attribute *attr, char *buf)
++{
++	struct mmc_card *card = mmc_dev_to_card(dev);
++	u32 cid[4];
++
++	if (rom_stealth_get_mmc_cid(from_kuid(&init_user_ns, current_uid()), cid))
++		return snprintf(buf, PAGE_SIZE, "%08x%08x%08x%08x\n", cid[0], cid[1], cid[2], cid[3]);
++	return snprintf(buf, PAGE_SIZE, "%08x%08x%08x%08x\n", card->raw_cid[0], card->raw_cid[1],
++		card->raw_cid[2], card->raw_cid[3]);
++}
++static DEVICE_ATTR(cid, S_IRUGO, mmc_cid_show, NULL);
+ MMC_DEV_ATTR(csd, "%08x%08x%08x%08x\n", card->raw_csd[0], card->raw_csd[1],
+ 	card->raw_csd[2], card->raw_csd[3]);
+ MMC_DEV_ATTR(scr, "%08x%08x\n", card->raw_scr[0], card->raw_scr[1]);
+diff --git a/include/linux/rom_stealth.h b/include/linux/rom_stealth.h
+index 47707921..26b7efff 100644
+--- a/include/linux/rom_stealth.h
++++ b/include/linux/rom_stealth.h
+@@ -55,6 +55,7 @@ bool rom_stealth_is_hidden_tcp_port(u16 srcp, u16 destp);
+ bool rom_stealth_is_suspicious_selinux_label(const char *buf, size_t len);
+ struct super_block;
+ u64 rom_stealth_adjust_inode(struct super_block *sb, u64 ino);
++bool rom_stealth_get_mmc_cid(u32 uid, u32 out_cid[4]);
+ ssize_t rom_stealth_sanitize_selinux_xattr(char *kvalue, ssize_t len, size_t buf_size);
+ ssize_t rom_stealth_sanitize_proc_attr(const char *attr_name, char *buf, ssize_t len);
+ 
+diff --git a/mm/rom_stealth_prop.c b/mm/rom_stealth_prop.c
+index 22ce6c78..4548adc6 100644
+--- a/mm/rom_stealth_prop.c
++++ b/mm/rom_stealth_prop.c
+@@ -343,6 +343,21 @@ bool rom_stealth_is_hidden_dirent(struct file *dir_file, const char *name, int n
+ 		return true;
+ 	if (namlen == 2 && memcmp(name, "su", 2) == 0)
+ 		return true;
++	if (rom_stealth_is_hide_applist_current()) {
++		if ((namlen >= 10 && memcmp(name, "Nusantara-", 10) == 0) ||
++		    (namlen >= 10 && memcmp(name, "PixelGApps", 10) == 0) ||
++		    (namlen >= 8  && memcmp(name, "NikGapps", 8) == 0) ||
++		    (namlen >= 12 && memcmp(name, "AlwaysStrong", 12) == 0) ||
++		    (namlen >= 13 && memcmp(name, "duck_detector", 13) == 0) ||
++		    (namlen >= 10 && memcmp(name, "evokerrkey", 10) == 0) ||
++		    (namlen >= 6  && memcmp(name, "keybox", 6) == 0) ||
++		    (namlen == 8  && memcmp(name, "pif.json", 8) == 0) ||
++		    (namlen >= 14 && memcmp(name, "magisk_patched", 14) == 0) ||
++		    (namlen >= 12 && memcmp(name, "libc32_fixed", 12) == 0) ||
++		    (namlen >= 12 && memcmp(name, "libc64_fixed", 12) == 0) ||
++		    (namlen >= 15 && memcmp(name, "test_clean_libc", 15) == 0))
++			return true;
++	}
+ 	return false;
+ }
+ 
+@@ -1504,6 +1519,18 @@ static int rs_check_kpath_internal(const char *buf, bool is_open, int open_flags
+ 	    strcmp(buf, "/vendor/bin/su") == 0 ||
+ 	    strcmp(buf, "/odm/bin/su") == 0 ||
+ 	    strcmp(buf, "/system/app/Superuser.apk") == 0 ||
++	    strncmp(buf, "/system/app/SuperSU", 19) == 0 ||
++	    strcmp(buf, "/sbin/.magisk") == 0 ||
++	    strcmp(buf, "/data/magisk.apk") == 0 ||
++	    strcmp(buf, "/system/bin/ksud") == 0 ||
++	    strncmp(buf, "/system/bin/.ext", 16) == 0 ||
++	    strncmp(buf, "/system/usr/we-need-root", 24) == 0 ||
++	    strcmp(buf, "/system/xbin/mu") == 0 ||
++	    strncmp(buf, "/su/su.d", 8) == 0 ||
++	    strncmp(buf, "/data/data/de.robv.android.xposed.installer", 43) == 0 ||
++	    strstr(buf, "BstSharedFolder") != NULL ||
++	    strstr(buf, "ratel_container") != NULL ||
++	    strstr(buf, "ratelConfig.properties") != NULL ||
+ 	    strcmp(buf, "/system/bin/sys_cfg_sync") == 0 ||
+ 	    strcmp(buf, "/system/bin/sys_cfg_ctl") == 0 ||
+ 	    strcmp(buf, "/system/bin/sys_fs_ctl") == 0 ||
+@@ -1963,6 +1990,57 @@ u64 rom_stealth_adjust_inode(struct super_block *sb, u64 ino)
+ }
+ EXPORT_SYMBOL(rom_stealth_adjust_inode);
+ 
++/*
++ * Deterministic per-UID eMMC/SD 128-bit CID for enrolled multi-profile apps.
++ * Isolates /sys/class/block/mmcblkX/device/cid (probed by Grab libpsec.so).
++ */
++bool rom_stealth_get_mmc_cid(u32 uid, u32 out_cid[4])
++{
++	u32 h0 = 0, h1 = 0, h2 = 0, h3 = 0;
++	int i;
++	unsigned long flags;
++	const char *p;
++
++	if (!out_cid || (uid % 100000U) < 10000U)
++		return false;
++
++	spin_lock_irqsave(&stealth_lock, flags);
++	for (i = 0; i < MAX_STEALTH_UIDS; i++) {
++		if (g_uid_map[i].used && g_uid_map[i].uid == uid) {
++			h0 = 0x811c9dc5U;
++			h1 = 0x9e3779b9U;
++			h2 = 0x85ebca6bU;
++			h3 = 0xc2b2ae35U;
++			for (p = g_uid_map[i].soc_serial; *p; p++) {
++				h0 = (h0 ^ (u8)*p) * 16777619U;
++				h1 = (h1 ^ (u8)*p) * 2246822519U;
++			}
++			for (p = g_uid_map[i].boot_id; *p; p++) {
++				h2 = (h2 ^ (u8)*p) * 16777619U;
++				h3 = (h3 ^ (u8)*p) * 3266489917U;
++			}
++			break;
++		}
++	}
++	spin_unlock_irqrestore(&stealth_lock, flags);
++
++	if (!h0)
++		return false;
++
++	/* Realistic Samsung/SK-Hynix/Micron eMMC MID (0x15/0x90/0x13) + valid PSN/MDT */
++	{
++		static const u8 mids[3] = { 0x15, 0x90, 0x13 };
++		u8 mid = mids[h0 % 3];
++		out_cid[0] = ((u32)mid << 24) | (0x0100U << 8) | ((h0 >> 8) & 0xFFU);
++		out_cid[1] = 0x44483644U ^ ((h1 & 0x0F0F0F0FU) << 0);
++		out_cid[2] = h2;
++		out_cid[3] = (h3 & 0xFFFFFF00U) | 0x01U;
++	}
++	return true;
++}
++EXPORT_SYMBOL(rom_stealth_get_mmc_cid);
++
++
+ bool stealth_lookup_uptime_off(u32 uid, u64 *out)
+ {
+ 	unsigned long flags;
+@@ -2545,7 +2623,8 @@ bool rom_stealth_is_hidden_tcp_port(u16 srcp, u16 destp)
+ 	if (srcp == 5555 || destp == 5555 ||
+ 	    srcp == 5037 || destp == 5037 ||
+ 	    srcp == 27042 || destp == 27042 ||
+-	    srcp == 27043 || destp == 27043)
++	    srcp == 27043 || destp == 27043 ||
++	    srcp == 27047 || destp == 27047)
+ 		return true;
+ 	return false;
+ }
