@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <!-- Xiaomi Redmi Note 7 (lavender) NusantaraProject 5.8 LTS (Android 10) + ROM Stealth v39.7 + Linux 4.4.302 -->
+    <project name="rahmajulianto/android_device_xiaomi_lavender" path="device/xiaomi/lavender" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/android_device_xiaomi_sdm660-common" path="device/xiaomi/sdm660-common" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/android_kernel_xiaomi_sdm660" path="kernel/xiaomi/sdm660" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/proprietary_vendor_xiaomi_lavender" path="vendor/xiaomi/lavender" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/proprietary_vendor_xiaomi_sdm660-common" path="vendor/xiaomi/sdm660-common" remote="github" revision="nad-10" />
+
+    <!-- ROM Stealth native & apps -->
+    <project name="rahmajulianto/android_external_stealth_native" path="external/stealth_native" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/android_packages_apps_StealthLocation" path="packages/apps/StealthLocation" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/android_packages_apps_StealthProfiles" path="packages/apps/StealthProfiles" remote="github" revision="nad-10" />
+
+    <!-- Synced upstream overrides (Batch 1) -->
+    <remove-project name="android_art" />
+    <project name="rahmajulianto/android_art" path="art" remote="github" revision="nad-10" />
+    <remove-project name="android_bionic" />
+    <project name="rahmajulianto/android_bionic" path="bionic" remote="github" revision="nad-10" />
+    <remove-project name="android_build" />
+    <project name="rahmajulianto/android_build" path="build/make" remote="github" revision="nad-10" />
+    <remove-project name="android_build_soong" />
+    <project name="rahmajulianto/android_build_soong" path="build/soong" remote="github" revision="nad-10" />
+    <remove-project name="android_frameworks_av" />
+    <project name="rahmajulianto/android_frameworks_av" path="frameworks/av" remote="github" revision="nad-10" />
+</manifest>

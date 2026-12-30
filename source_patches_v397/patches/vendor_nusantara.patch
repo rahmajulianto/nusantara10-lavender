@@ -1,0 +1,173 @@
+From 7eb3fc0496d75d8d1fb3cd476a0ae99e8deb82cc Mon Sep 17 00:00:00 2001
+From: faryx <faryx@wayne.local>
+Date: Wed, 30 Dec 2026 04:49:22 +0000
+Subject: [PATCH] vendor/nusantara: remove ro.build.selinux & backuptool leak,
+ update Changelog v39.7 & MD3 support colors
+
+---
+ .gitignore                                    |  1 +
+ config/branding.mk                            |  2 +-
+ config/common.mk                              |  2 --
+ prebuilt/common/etc/Changelog.txt             | 25 +++++++++++++++++
+ .../res/layout/preference_custom_seekbar.xml  | 28 ++++++++-----------
+ .../res/values-night/nad_support_colors.xml   |  6 ++++
+ support/res/values/nad_support_colors.xml     |  6 ++++
+ 7 files changed, 50 insertions(+), 20 deletions(-)
+ create mode 100644 .gitignore
+ create mode 100644 prebuilt/common/etc/Changelog.txt
+ create mode 100644 support/res/values-night/nad_support_colors.xml
+ create mode 100644 support/res/values/nad_support_colors.xml
+
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..dcb3965
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1 @@
++signing/
+diff --git a/config/branding.mk b/config/branding.mk
+index c5e3770..d016f19 100644
+--- a/config/branding.mk
++++ b/config/branding.mk
+@@ -5,7 +5,7 @@ NAD_OTA_BRANCH := 10
+ 
+ # Set all versions
+ BUILD_DATE := $(shell date -u +%d%m%Y)
+-BUILD_TIME := $(shell date -u +%H%M)
++BUILD_TIME := v39
+ BUILD_DATE_TIME := $(BUILD_TIME)$(BUILD_DATE)
+ ROM_FINGERPRINT := Nusantara/$(NAD_VERSION_BASE)/$(PLATFORM_VERSION)/$(NAD_BUILD_TYPE)/$(BUILD_ID)/$(BUILD_DATE)/$(BUILD_TIME)
+ 
+diff --git a/config/common.mk b/config/common.mk
+index 72ff2e0..2fc4a62 100644
+--- a/config/common.mk
++++ b/config/common.mk
+@@ -33,7 +33,6 @@ PRODUCT_SYSTEM_DEFAULT_PROPERTIES += \
+     persist.sys.disable_rescue=true \
+     persist.debug.wfd.enable=1 \
+     persist.sys.wfd.virtual=0 \
+-    ro.build.selinux=1
+ 
+ PRODUCT_PROPERTY_OVERRIDES += \
+     ro.services.whitelist.packagelist=com.google.android.gms
+@@ -57,7 +56,6 @@ $(foreach f,$(wildcard vendor/nusantara/prebuilt/common/etc/init/*.rc),\
+ PRODUCT_COPY_FILES += \
+     vendor/nusantara/build/tools/backuptool.sh:install/bin/backuptool.sh \
+     vendor/nusantara/build/tools/backuptool.functions:install/bin/backuptool.functions \
+-    vendor/nusantara/build/tools/50-nad.sh:$(TARGET_COPY_OUT_SYSTEM)/addon.d/50-nad.sh
+ 
+ ifneq ($(AB_OTA_PARTITIONS),)
+ PRODUCT_COPY_FILES += \
+diff --git a/prebuilt/common/etc/Changelog.txt b/prebuilt/common/etc/Changelog.txt
+new file mode 100644
+index 0000000..4893e00
+--- /dev/null
++++ b/prebuilt/common/etc/Changelog.txt
+@@ -0,0 +1,25 @@
++#TITLE: Nusantara 5.8 · Christmas Edition
++#SUBTITLE: Redmi Note 7 (lavender) · 30 Dec 2026 · ROM Stealth v39.7 Final
++
++[Kernel 4.4.302 LTS, BakaSU & SUSFS v2.4.0]
++- Upgraded kernel base from Linux 4.4.247-perf to Linux 4.4.302-perf (official Linux 4.4 LTS EOL) with WireGuard, Jump Label, and SDM660 fixes
++- Integrated BakaSU (42701), SUSFS v2.4.0 (NonGKI_Kernel_Build_2nd), and native BRENE hardening (sys_fs_ctl built directly into system)
++- Closed raw SVC #0 vectors: fs/xattr.c (getxattr/lgetxattr/listxattr & security.selinux sanitization), inotify_add_watch, /proc/net/{unix,tcp,tcp6}, sysinfo(2), /proc/%d/attr/prev, and /dev/__properties__/* trie
++- Fixed Honeypot Detector VFS/Kernel [C5] mount topology, [B6] priority anchor consistency, and [B14] priority timing step (0/100 CLEAN)
++
++[Tokopedia, Grab, Credolab & Multi-Profile Isolation (v39.5 - v39.6)]
++- Added fs/namei.c mknodat & do_unlinkat differential errno-oracle hardening (Tokopedia liboecsec_ov.so)
++- Added deterministic per-UID bijective inode isolation across fs/stat.c, fs/readdir.c, and fs/proc/task_mmu.c (libbd-install.so)
++- Added per-UID 128-bit eMMC/SD CID isolation (mmc.c/sd.c) and /sys/class/block/loop*/loop/backing_file root-path sanitization (Grab libpsec.so)
++- Added per-profile WifiManager.getDhcpInfo(), PowerProfile battery.capacity, BatteryManager charge counter, AccountManager getUserData/setUserData key namespacing, cross-app ContentResolver blocking, and AppBackupUtils Auto Backup exclusion
++- Upgraded sys_cfg_ctl with full ext_media/ext_obb/public residue swap, deep-clean command, and auto-enroll-all $STORE fix
++
++[Auto-Protect Apps & Shopee/Banking Hardening (v39.4)]
++- Added unified Auto-Protect All User Apps switch (ON by default) across Hide Dev/ADB, Hide Mock Location, Hide App List, and Hide Accessibility
++- Hooked native NDK AMediaDrm_getPropertyByteArray("deviceUniqueId") in libmediandk.so (64/32-bit) bit-identical to Java MediaDrm
++- Isolated boot_count and Phenotype_boot_count per profile; verified Play Integrity via native AlwaysStrong + RKP-Mfr-Auto-Match
++
++[UI/UX, Device & Performance Polish]
++- Redesigned About Phone cards, telemetry tiles, and grouped MD3 preference surfaces matching Christmas MD3 theme
++- Fixed SettingsHomepageActivity startup crash, page transition flicker, and Stay Awake on USB toggle without Developer Options
++- Tuned SDM660 interactive governor, input boost, and SurfaceFlinger frame buffers for smooth 60fps UI
+diff --git a/support/res/layout/preference_custom_seekbar.xml b/support/res/layout/preference_custom_seekbar.xml
+index 16940fb..2685de3 100644
+--- a/support/res/layout/preference_custom_seekbar.xml
++++ b/support/res/layout/preference_custom_seekbar.xml
+@@ -1,19 +1,12 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright (C) 2014-2016 The Android Open Source Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="wrap_content"
++    android:paddingStart="14dp"
++    android:paddingEnd="14dp"
++    android:paddingTop="4dp"
++    android:paddingBottom="4dp"
++    android:clipToPadding="false">
+ <LinearLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+@@ -22,7 +15,7 @@
+     android:gravity="center_vertical"
+     android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+     android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+-    android:background="?android:attr/activatedBackgroundIndicator"
++    android:background="@color/nad_support_card_bg"
+     android:clipToPadding="false">
+ 
+     <LinearLayout
+@@ -135,7 +128,6 @@
+         </RelativeLayout>
+     </RelativeLayout>
+ 
+-    <!-- Preference should place its actual preference widget here. -->
+     <LinearLayout android:id="@android:id/widget_frame"
+         android:layout_width="wrap_content"
+         android:layout_height="match_parent"
+@@ -143,3 +135,5 @@
+         android:paddingStart="16dp"
+         android:orientation="vertical" />
+ </LinearLayout>
++
++</FrameLayout>
+diff --git a/support/res/values-night/nad_support_colors.xml b/support/res/values-night/nad_support_colors.xml
+new file mode 100644
+index 0000000..46df56e
+--- /dev/null
++++ b/support/res/values-night/nad_support_colors.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <color name="nad_support_card_bg">#1F1214</color>
++    <color name="nad_support_card_ripple">#28DC2626</color>
++    <color name="nad_support_accent">#DC2626</color>
++</resources>
+diff --git a/support/res/values/nad_support_colors.xml b/support/res/values/nad_support_colors.xml
+new file mode 100644
+index 0000000..b1ff17a
+--- /dev/null
++++ b/support/res/values/nad_support_colors.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <color name="nad_support_card_bg">#FFFFFF</color>
++    <color name="nad_support_card_ripple">#22B91C1C</color>
++    <color name="nad_support_accent">#B91C1C</color>
++</resources>
+-- 
+2.43.0
+
