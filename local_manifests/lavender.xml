@@ -1,7 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-    <!-- Xiaomi Redmi Note 7 (lavender) NusantaraProject 5.8 LTS (Android 10) -->
+    <!-- Xiaomi Redmi Note 7 (lavender) NusantaraProject 5.8 LTS EOL (Android 10) + ROM Stealth v39.8 + Linux 4.4.302-perf -->
+    <!-- All 26 modified repositories are hosted under rahmajulianto/* (nad-10) so repo sync NEVER overwrites local mods -->
+
+    <!-- Device, Kernel & Vendor trees -->
     <project name="rahmajulianto/android_device_xiaomi_lavender" path="device/xiaomi/lavender" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/android_device_xiaomi_sdm660-common" path="device/xiaomi/sdm660-common" remote="github" revision="nad-10" />
     <project name="rahmajulianto/android_kernel_xiaomi_sdm660" path="kernel/xiaomi/sdm660" remote="github" revision="nad-10" />
     <project name="rahmajulianto/proprietary_vendor_xiaomi_lavender" path="vendor/xiaomi/lavender" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/proprietary_vendor_xiaomi_sdm660-common" path="vendor/xiaomi/sdm660-common" remote="github" revision="nad-10" />
+
+    <!-- ROM Stealth native, apps & default Gboard prebuilt -->
+    <project name="rahmajulianto/android_external_stealth_native" path="external/stealth_native" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/android_packages_apps_StealthLocation" path="packages/apps/StealthLocation" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/android_packages_apps_StealthProfiles" path="packages/apps/StealthProfiles" remote="github" revision="nad-10" />
+    <project name="rahmajulianto/android_packages_apps_LatinIMEGooglePrebuilt" path="packages/apps/LatinIMEGooglePrebuilt" remote="github" revision="nad-10" />
+
+    <!-- Upstream Nusantara/AOSP overrides (26/26 total repos) -->
+    <remove-project name="android_art" />
+    <project name="rahmajulianto/android_art" path="art" remote="github" revision="nad-10" />
+    <remove-project name="android_bionic" />
+    <project name="rahmajulianto/android_bionic" path="bionic" remote="github" revision="nad-10" />
+    <remove-project name="android_build" />
+    <project name="rahmajulianto/android_build" path="build/make" remote="github" revision="nad-10" />
+    <remove-project name="android_build_soong" />
+    <project name="rahmajulianto/android_build_soong" path="build/soong" remote="github" revision="nad-10" />
+    <remove-project name="android_frameworks_av" />
+    <project name="rahmajulianto/android_frameworks_av" path="frameworks/av" remote="github" revision="nad-10" />
+    <remove-project name="android_frameworks_base" />
+    <project name="rahmajulianto/android_frameworks_base" path="frameworks/base" remote="github" revision="nad-10" />
+    <remove-project name="android_frameworks_native" />
+    <project name="rahmajulianto/android_frameworks_native" path="frameworks/native" remote="github" revision="nad-10" />
+    <remove-project name="android_packages_apps_DU-Tweaks" />
+    <project name="rahmajulianto/android_packages_apps_DU-Tweaks" path="packages/apps/DU-Tweaks" remote="github" revision="nad-10" />
+    <remove-project name="android_packages_apps_DocumentsUI" />
+    <project name="rahmajulianto/android_packages_apps_DocumentsUI" path="packages/apps/DocumentsUI" remote="github" revision="nad-10" />
+    <remove-project name="android_packages_apps_Gallery2" />
+    <project name="rahmajulianto/android_packages_apps_Gallery2" path="packages/apps/Gallery2" remote="github" revision="nad-10" />
+    <remove-project name="android_packages_apps_Launcher3" />
+    <project name="rahmajulianto/android_packages_apps_Launcher3" path="packages/apps/Launcher3" remote="github" revision="nad-10" />
+    <remove-project name="android_packages_apps_Settings" />
+    <project name="rahmajulianto/android_packages_apps_Settings" path="packages/apps/Settings" remote="github" revision="nad-10" />
+    <remove-project name="android_system_core" />
+    <project name="rahmajulianto/android_system_core" path="system/core" remote="github" revision="nad-10" />
+    <remove-project name="android_system_security" />
+    <project name="rahmajulianto/android_system_security" path="system/security" remote="github" revision="nad-10" />
+    <remove-project name="android_system_sepolicy" />
+    <project name="rahmajulianto/android_system_sepolicy" path="system/sepolicy" remote="github" revision="nad-10" />
+    <remove-project name="android_vendor_nusantara" />
+    <project name="rahmajulianto/android_vendor_nusantara" path="vendor/nusantara" remote="github" revision="nad-10" />
+    <remove-project name="android_vendor_themes" />
+    <project name="rahmajulianto/android_vendor_themes" path="vendor/themes" remote="github" revision="nad-10" />
 </manifest>

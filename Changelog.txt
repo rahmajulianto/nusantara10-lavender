@@ -1,20 +1,18 @@
-#TITLE: Nusantara 5.8 · Christmas Edition
-#SUBTITLE: Redmi Note 7 (lavender) · 30 Dec 2026 · ROM Stealth v39.6 Final
+#TITLE: Nusantara 5.8 · Christmas Edition (EOL)
+#SUBTITLE: Redmi Note 7 (lavender) · 30 Dec 2026 · ROM Stealth v39.8 Final
 
-[Grab, Credolab, Multi-Profile & Deep Cleanup (v39.6)]
-- Added deterministic per-UID eMMC/SD 128-bit CID isolation in drivers/mmc/core/{mmc,sd}.c (Grab libpsec.so)
-- Sanitized suspicious loop backing_file paths in drivers/block/loop.c and blocked Credolab/Grab/SafeX root/Frida probes (port 27047, APatch/EdXposed/SuperSU/BstSharedFolder/ratel)
-- Added HideAppList-scoped hiding of Download ROM/GApps/Keybox/Detector residue filenames while keeping File Manager and AlwaysStrong pickers working
-- Isolated AccountManager getUserData/setUserData per profile (Tokopedia com.zhiliaoapp.account & ShopeePay sync account) and blocked cross-app sibling ContentProvider ID/token leaks
-- Excluded multi-profile enrolled apps from Google Auto Backup in AppBackupUtils (prevents Tokopedia tpc_sp.xml cloud restore leaks)
-- Fixed cmd_auto_enroll_all $STORE bug, added /sdcard/Android/{media,obb} + Grab/Tokopedia/LinkAja public residue swap, upgraded cmd_cleanup, and added sys_cfg_ctl deep-clean
+[Clean Debloat, Gboard & Latest WebView]
+- Fixed offline charging blank screen (bundled Pixel animated charger UI + AOSP fallback & clean on-charger init)
+- Debloated unused Nusantara & AOSP apps (adb_root, MatLog, Updater, OmniStyle, LiveWallpapers, StitchImage, PhotoTable, Music, Calendar, Camera2, FM2, LatinIME) while preserving Nusantara 5.8 LTS EOL watermark
+- Set Developer Options default OFF on clean boot (def_development_settings=0)
+- Preinstalled Google Gboard 17.2.3 (preload-arm64-v8a, Play Store updatable) as default system keyboard
+- Upgraded default System WebView to Chromium 159.0.8154.80 (arm64-v8a + armeabi-v7a, API 29+)
 
-[Tokopedia & Multi-Profile Deep Hardening (v39.5)]
-- Closed liboecsec_ov.so differential errno-oracle in fs/namei.c (mknodat EEXIST->EACCES and unlinkat ENOENT on blocked/hidden paths)
-- Added deterministic per-UID bijective inode isolation (rom_stealth_adjust_inode) across fs/stat.c, fs/readdir.c, and fs/proc/task_mmu.c
-- Added per-profile WifiManager.getDhcpInfo(), PowerProfile battery.capacity, and BatteryManager charge counter scaling
+[Native Performance Profiles: Balance Performance & Mode Garap]
+- Added native Performance Profile selector in Settings -> ROM Stealth (instant apply & reboot persistent via hidden persist.sys.rom_stealth.perf_mode)
+- Balance Performance: smooth 60fps daily interactive governor, 100ms input boost, CFQ I/O, balanced battery & thermals
+- Mode Garap (Multi-Profile Turbo): higher CPU/GPU responsiveness, 180ms input boost, top-app schedtune=25, deadline 256KB I/O for rapid profile swap & anti-reload VM tuning
 
-[Auto-Protect Apps, Kernel & UI (v39.4)]
-- Unified Auto-Protect All User Apps switch (ON by default) with instant ACTION_PACKAGE_ADDED enrollment
-- Kernel Linux 4.4.247-perf #16 with BakaSU (42701), SUSFS v2.4.0, native BRENE hardening, and raw SVC #0 filtering
-- Shopee/ShopeePay native NDK AMediaDrm parity, per-profile boot_count, zero-flicker Christmas MD3 Settings & About Phone, restored Stealth GPS icon, and Stay Awake on USB
+[Kernel 4.4.302-perf LTS, BakaSU & SUSFS v2.4.0]
+- Upgraded kernel to Linux 4.4.302-perf (builder@localhost, WireGuard, Jump Label) with BakaSU 42701, SUSFS v2.4.0, posix-timers CLOCK_BOOTTIME, and built-in sys_fs_ctl
+- Full ROM Stealth v39.4-v39.6 coverage: Tokopedia errno-oracle & per-UID inode isolation, Grab/Credolab eMMC/SD CID & loop backing_file, Shopee NdkMediaDrm, AccountManager/ContentResolver/AutoBackup isolation, and Honeypot VFS/Kernel CLEAN
