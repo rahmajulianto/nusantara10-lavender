@@ -1,14 +1,10 @@
-# NusantaraProject 5.8 LTS (EOL) — Redmi Note 7 (`lavender`)
+<p align="center">
+  <img src="assets/banner.png" alt="gabutprjct" width="760" />
+</p>
 
-![Android 10](https://img.shields.io/badge/Android-10%20(API%2029)-3DDC84?style=flat-square&logo=android)
-![Kernel 4.4.247](https://img.shields.io/badge/Kernel-4.4.247--perf%20%2316-orange?style=flat-square&logo=linux)
-![BakaSU + SUSFS](https://img.shields.io/badge/BakaSU%2042701-SUSFS%20v2.4.0%20%2B%20BRENE-red?style=flat-square)
-![SELinux Enforcing](https://img.shields.io/badge/SELinux-Enforcing-brightgreen?style=flat-square)
-![ROM Stealth v39.4](https://img.shields.io/badge/ROM%20Stealth-v39.6%20Final-crimson?style=flat-square)
+# NusantaraProject 5.8 LTS (EOL) - Redmi Note 7 (`lavender`)
 
-Custom build of **NusantaraProject 5.8 LTS (Android 10, Vanilla)** for **Xiaomi Redmi Note 7 (`lavender`, SDM660)** featuring **Christmas Edition MD3 UI**, **BakaSU 42701 + SUSFS v2.4.0 + native BRENE hardening**, **AlwaysStrong Play Integrity (native in Settings, zero Zygisk)**, **ROM Stealth v39.6 (Auto-Protect Apps)**, **App Profiles Multi-Profile Isolation**, and **Stealth GPS** rootless mock location.
-
----
+Custom build of NusantaraProject 5.8 LTS (Android 10, Vanilla) for Xiaomi Redmi Note 7 (`lavender`, SDM660) maintained by `@admsoloraya`. Includes Linux `4.4` kernel with KernelSU/SUSFS, OS-level ROM Stealth, AlwaysStrong Play Integrity, and per-app multi-profile isolation.
 
 ## Latest Release: v38 + ROM Stealth v39.6 Final (30 Dec 2026)
 
@@ -23,7 +19,7 @@ Custom build of **NusantaraProject 5.8 LTS (Android 10, Vanilla)** for **Xiaomi 
 
 ---
 
-## Screenshots (Live on Redmi Note 7 `lavender` — v39.6 Final)
+## Screenshots (Live on Redmi Note 7 `lavender` - v39.6 Final)
 
 ### Lockscreen, Home, App Drawer, Quick Settings & Volume Panel
 
